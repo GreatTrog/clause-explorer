@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { PRACTICE_QUESTIONS } from '../../data/practiceQuestions';
 import { TENSES_PRACTICE_QUESTIONS } from '../../data/tensesPractice';
 import { VOICE_PRACTICE_QUESTIONS } from '../../data/voicePractice';
@@ -8,15 +8,30 @@ import { APOSTROPHE_PRACTICE_QUESTIONS } from '../../data/apostrophePractice';
 import { CLAUSE_BOUNDARY_PRACTICE_QUESTIONS } from '../../data/clauseBoundaryPractice';
 import { COMMA_PRACTICE_QUESTIONS } from '../../data/commaPractice';
 import { SENTENCE_FUNCTIONS_PRACTICE_QUESTIONS } from '../../data/sentenceFunctionsPractice';
-import type { Chunk } from '../../data/practiceQuestions';
+import { COORDINATING_CONJUNCTIONS_PRACTICE_QUESTIONS } from '../../data/coordinatingConjunctionsPractice';
+import { NOUN_PHRASES_PRACTICE_QUESTIONS } from '../../data/nounPhrasesPractice';
+import type { Chunk, PracticeQuestionContent } from '../../data/practiceQuestions';
 import { SentenceHighlighter } from './SentenceHighlighter';
 import { FeedbackOverlay } from './FeedbackOverlay';
-import { useGameState } from '../../context/GameStateContext';
+import { useGameState } from '../../context/useGameState';
 import { ClauseType, GrammarModule, TenseType, VoiceType, WordClassType } from '../../types';
-import { ModuleSelector } from '../../components/ModuleSelector';
+import { ModuleSelector, PhraseClauseMenu } from '../../components/ModuleSelector';
 import { MultipleChoiceQuestion } from '../../components/MultipleChoiceQuestion';
 import { PunctuationEditor } from './PunctuationEditor';
 import { ContractionEditor } from './ContractionEditor';
+
+const DIRECT_PRACTICE_QUESTIONS: Partial<Record<GrammarModule, PracticeQuestionContent[]>> = {
+    [GrammarModule.SENTENCE_FUNCTIONS]: SENTENCE_FUNCTIONS_PRACTICE_QUESTIONS,
+    [GrammarModule.COORDINATING_CONJUNCTIONS]: COORDINATING_CONJUNCTIONS_PRACTICE_QUESTIONS,
+    [GrammarModule.NOUN_PHRASES]: NOUN_PHRASES_PRACTICE_QUESTIONS,
+};
+
+const PUNCTUATION_QUESTIONS = [
+    ...PUNCTUATION_PRACTICE_QUESTIONS,
+    ...APOSTROPHE_PRACTICE_QUESTIONS,
+    ...CLAUSE_BOUNDARY_PRACTICE_QUESTIONS,
+    ...COMMA_PRACTICE_QUESTIONS,
+];
 
 // Simple Fisher-Yates shuffle
 function shuffleArray<T>(array: T[]): T[] {
@@ -29,20 +44,20 @@ function shuffleArray<T>(array: T[]): T[] {
 }
 
 export const PracticeContainer: React.FC = () => {
-    // 1. State Hooks
     const [selectedModule, setSelectedModule] = useState<GrammarModule | null>(null);
     const [selectedCategory, setSelectedCategory] = useState<ClauseType | null>(null);
     const [selectedTense, setSelectedTense] = useState<TenseType | null>(null);
     const [selectedVoice, setSelectedVoice] = useState<VoiceType | null>(null);
     const [selectedWordClass, setSelectedWordClass] = useState<WordClassType | null>(null);
-    const [selectedPunctuation, setSelectedPunctuation] = useState<string | null>(null);
+    const [selectedPunctuation, setSelectedPunctuation] = useState<ClauseType | null>(null);
 
     const [currentIndex, setCurrentIndex] = useState(0);
     const [selectedChunk, setSelectedChunk] = useState<Chunk | null>(null);
     const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
     const [isAnswered, setIsAnswered] = useState(false);
     const [feedback, setFeedback] = useState<{ isCorrect: boolean; message: string } | null>(null);
-    const [shuffledQuestions, setShuffledQuestions] = useState<any[]>([]);
+    const [shuffledQuestions, setShuffledQuestions] = useState<PracticeQuestionContent[]>([]);
+    const [attempt, setAttempt] = useState(0);
 
     const {
         updatePracticeScore,
@@ -51,68 +66,56 @@ export const PracticeContainer: React.FC = () => {
         updateWordClassScore,
         updatePunctuationScore,
         updateSentenceFunctionsScore,
+        updateModulePracticeScore,
         incrementStreak,
         resetStreak
     } = useGameState();
 
-    // 2. Derived Questions (Source Data)
     const isSentenceFunctions = selectedModule === GrammarModule.SENTENCE_FUNCTIONS;
-    let questions: any[] = [];
-    if (selectedModule === GrammarModule.CLAUSES && selectedCategory) {
-        questions = PRACTICE_QUESTIONS.filter(q => q.type === selectedCategory);
-    } else if (selectedModule === GrammarModule.TENSES && selectedTense) {
-        questions = TENSES_PRACTICE_QUESTIONS.filter(q => q.type === selectedTense);
-    } else if (selectedModule === GrammarModule.VOICE && selectedVoice) {
-        questions = VOICE_PRACTICE_QUESTIONS.filter(q => q.type === selectedVoice);
-    } else if (selectedModule === GrammarModule.WORD_CLASSES && selectedWordClass) {
-        questions = WORD_CLASSES_PRACTICE_QUESTIONS.filter(q => q.type === selectedWordClass);
-    } else if (isSentenceFunctions) {
-        questions = SENTENCE_FUNCTIONS_PRACTICE_QUESTIONS;
-    } else if (selectedModule === GrammarModule.PUNCTUATION && selectedPunctuation) {
-        const allPunctuationQuestions = [
-            ...PUNCTUATION_PRACTICE_QUESTIONS,
-            ...APOSTROPHE_PRACTICE_QUESTIONS,
-            ...CLAUSE_BOUNDARY_PRACTICE_QUESTIONS,
-            ...COMMA_PRACTICE_QUESTIONS
-        ];
-        questions = allPunctuationQuestions.filter(q => q.type === selectedPunctuation);
-    }
+    const directPracticeTopic = selectedModule === GrammarModule.COORDINATING_CONJUNCTIONS || selectedModule === GrammarModule.NOUN_PHRASES
+        ? selectedModule
+        : null;
+    const hasDirectPractice = isSentenceFunctions || directPracticeTopic !== null;
+    const isPhraseClausePractice = directPracticeTopic !== null || selectedModule === GrammarModule.PHRASES_CLAUSES_AND_CONJUNCTIONS;
 
-    // 3. Effect Hooks
-    useEffect(() => {
-        if (questions.length > 0 && shuffledQuestions.length === 0) {
-            const shuffled = shuffleArray(questions).map(q => {
-                if (q.options) {
-                    return { ...q, options: shuffleArray(q.options) };
-                }
-                return q;
-            });
-            setShuffledQuestions(shuffled);
-        }
-    }, [questions, shuffledQuestions.length]);
-
-    // 4. Derived State for Rendering
     const currentQuestion = shuffledQuestions[currentIndex];
     const isFinished = currentIndex >= shuffledQuestions.length && shuffledQuestions.length > 0;
-    const isHighlight = currentQuestion && ('chunks' in currentQuestion);
-    const isMC = currentQuestion && ('options' in currentQuestion);
-    const isEdit = currentQuestion && ('correctSentence' in currentQuestion);
-    const isContraction = currentQuestion && ('sentence' in currentQuestion && 'correctAnswer' in currentQuestion);
 
-    // 5. Handlers
-    const handleBackToModules = () => {
-        setSelectedModule(null);
-        setSelectedCategory(null);
-        setSelectedTense(null);
-        setSelectedVoice(null);
-        setSelectedWordClass(null);
-        setSelectedPunctuation(null);
-        setCurrentIndex(0);
-        setFeedback(null);
-        setSelectedChunk(null);
-        setSelectedOptionId(null);
-        setIsAnswered(false);
-        setShuffledQuestions([]);
+    const startPractice = (questions: PracticeQuestionContent[]) => {
+        setShuffledQuestions(shuffleArray(questions).map(question => question.options
+            ? { ...question, options: shuffleArray(question.options) }
+            : question));
+    };
+
+    const selectModule = (module: GrammarModule) => {
+        setSelectedModule(module);
+        const questions = DIRECT_PRACTICE_QUESTIONS[module];
+        if (questions) startPractice(questions);
+    };
+
+    const selectCategory = (type: ClauseType) => {
+        setSelectedCategory(type);
+        startPractice(PRACTICE_QUESTIONS.filter(question => question.type === type));
+    };
+
+    const selectTense = (type: TenseType) => {
+        setSelectedTense(type);
+        startPractice(TENSES_PRACTICE_QUESTIONS.filter(question => question.type === type));
+    };
+
+    const selectVoice = (type: VoiceType) => {
+        setSelectedVoice(type);
+        startPractice(VOICE_PRACTICE_QUESTIONS.filter(question => question.type === type));
+    };
+
+    const selectWordClass = (type: WordClassType) => {
+        setSelectedWordClass(type);
+        startPractice(WORD_CLASSES_PRACTICE_QUESTIONS.filter(question => question.type === type));
+    };
+
+    const selectPunctuation = (type: ClauseType) => {
+        setSelectedPunctuation(type);
+        startPractice(PUNCTUATION_QUESTIONS.filter(question => question.type === type));
     };
 
     const resetSelection = () => {
@@ -127,9 +130,23 @@ export const PracticeContainer: React.FC = () => {
         setSelectedOptionId(null);
         setIsAnswered(false);
         setShuffledQuestions([]);
+        setAttempt(0);
     };
 
-    const handleLeaveTopic = isSentenceFunctions ? handleBackToModules : resetSelection;
+    const handleBackToModules = () => {
+        setSelectedModule(null);
+        resetSelection();
+    };
+
+    const handleLeaveTopic = () => {
+        if (isSentenceFunctions) {
+            handleBackToModules();
+            return;
+        }
+
+        resetSelection();
+        if (directPracticeTopic) setSelectedModule(GrammarModule.PHRASES_CLAUSES_AND_CONJUNCTIONS);
+    };
 
     const handleSelectChunk = (chunk: Chunk) => {
         setSelectedChunk(chunk);
@@ -141,7 +158,9 @@ export const PracticeContainer: React.FC = () => {
             if (selectedVoice) updateVoiceScore(selectedVoice, 10);
             if (selectedWordClass) updateWordClassScore(selectedWordClass, 10);
             if (selectedPunctuation) updatePunctuationScore(selectedPunctuation, 10);
-            setFeedback({ isCorrect: true, message: "Correct! Well done." });
+            if (directPracticeTopic) updateModulePracticeScore(directPracticeTopic, 10);
+            const explanation = directPracticeTopic ? currentQuestion.explanation : undefined;
+            setFeedback({ isCorrect: true, message: explanation ?? 'Correct! Well done.' });
         } else {
             resetStreak();
             setFeedback({ isCorrect: false, message: currentQuestion.hint || "Try again!" });
@@ -149,18 +168,20 @@ export const PracticeContainer: React.FC = () => {
     };
 
     const handleSelectOption = (optionId: string) => {
-        if (!isMC) return;
+        const option = currentQuestion.options?.find(option => option.id === optionId);
+        if (!option) return;
         setSelectedOptionId(optionId);
         setIsAnswered(true);
-        const option = currentQuestion.options.find((o: any) => o.id === optionId);
-        if (option?.isCorrect) {
+        if (option.isCorrect) {
             incrementStreak();
             if (selectedTense) updateTenseScore(selectedTense, 10);
             if (selectedVoice) updateVoiceScore(selectedVoice, 10);
             if (selectedWordClass) updateWordClassScore(selectedWordClass, 10);
             if (selectedPunctuation) updatePunctuationScore(selectedPunctuation, 10);
             if (isSentenceFunctions) updateSentenceFunctionsScore(10);
-            setFeedback({ isCorrect: true, message: isSentenceFunctions ? currentQuestion.explanation : "Correct!" });
+            if (directPracticeTopic) updateModulePracticeScore(directPracticeTopic, 10);
+            const explanation = hasDirectPractice ? currentQuestion.explanation : undefined;
+            setFeedback({ isCorrect: true, message: explanation ?? 'Correct!' });
         } else {
             resetStreak();
             setFeedback({ isCorrect: false, message: currentQuestion.hint || "Not quite right. Try again!" });
@@ -213,9 +234,9 @@ export const PracticeContainer: React.FC = () => {
         setSelectedChunk(null);
         setSelectedOptionId(null);
         setIsAnswered(false);
+        setAttempt(previous => previous + 1);
     };
 
-    // 6. Styles
     const PRACTICE_STYLES = `
         .practice-menu {
             text-align: center;
@@ -318,21 +339,20 @@ export const PracticeContainer: React.FC = () => {
         .container { text-align: center; margin-top: 4rem; }
     `;
 
-    // 7. Early Returns
     if (!selectedModule) {
         return (
             <div className="practice-container">
-                <ModuleSelector onSelect={setSelectedModule} />
+                <ModuleSelector onSelect={selectModule} />
             </div>
         );
     }
 
-    if (questions.length === 0 && (selectedCategory || selectedTense || selectedVoice || selectedWordClass || selectedPunctuation)) {
+    if (shuffledQuestions.length === 0 && (selectedCategory || selectedTense || selectedVoice || selectedWordClass || selectedPunctuation)) {
         return (
             <div className="container">
                 <h2>No Questions Found 🤷</h2>
                 <p>This topic doesn't have any practice questions yet.</p>
-                <button className="btn-primary" onClick={resetSelection}>Choose Another Topic</button>
+                <button className="btn-primary" onClick={handleLeaveTopic}>Choose Another Topic</button>
                 <style>{PRACTICE_STYLES}</style>
             </div>
         );
@@ -350,40 +370,9 @@ export const PracticeContainer: React.FC = () => {
     }
 
     // Module Menus
-    if (selectedModule === GrammarModule.CLAUSES && !selectedCategory) {
+    if (selectedModule === GrammarModule.PHRASES_CLAUSES_AND_CONJUNCTIONS && !selectedCategory) {
         return (
-            <div className="practice-menu">
-                <button className="back-link" onClick={handleBackToModules} style={{ alignSelf: 'flex-start' }}>← modules</button>
-                <h2>Choose a Clause to Practice</h2>
-                <div className="category-grid">
-                    <button className="cat-btn main" onClick={() => setSelectedCategory(ClauseType.MAIN)}>
-                        <div className="icon">👑</div>
-                        <h3>Main Clauses</h3>
-                        <p>The boss sentences!</p>
-                    </button>
-                    <button className="cat-btn sub" onClick={() => setSelectedCategory(ClauseType.SUBORDINATE)}>
-                        <div className="icon">🤝</div>
-                        <h3>Subordinate Clauses</h3>
-                        <p>The helper sentences!</p>
-                    </button>
-                    <button className="cat-btn rel" onClick={() => setSelectedCategory(ClauseType.RELATIVE)}>
-                        <div className="icon">🔍</div>
-                        <h3>Relative Clauses</h3>
-                        <p>The descriptive sentences!</p>
-                    </button>
-                    <button className="cat-btn conj" onClick={() => setSelectedCategory(ClauseType.CONJUNCTION)}>
-                        <div className="icon">🔗</div>
-                        <h3>Conjunctions</h3>
-                        <p>Spot the joining words!</p>
-                    </button>
-                    <button className="cat-btn pro" onClick={() => setSelectedCategory(ClauseType.PRONOUN)}>
-                        <div className="icon">☝️</div>
-                        <h3>Relative Pronouns</h3>
-                        <p>Who, which, that?</p>
-                    </button>
-                </div>
-                <style>{PRACTICE_STYLES}</style>
-            </div>
+            <PhraseClauseMenu onSelect={selectModule} onSelectClause={selectCategory} onBack={handleBackToModules} />
         );
     }
 
@@ -393,42 +382,42 @@ export const PracticeContainer: React.FC = () => {
                 <button className="back-link" onClick={handleBackToModules} style={{ alignSelf: 'flex-start' }}>← modules</button>
                 <h2>Choose a Tense to Practice</h2>
                 <div className="category-grid">
-                    <button className="cat-btn tense simple-past" onClick={() => setSelectedTense(TenseType.SIMPLE_PAST)}>
+                    <button className="cat-btn tense simple-past" onClick={() => selectTense(TenseType.SIMPLE_PAST)}>
                         <div className="icon">⏮️</div>
                         <h3>Simple Past</h3>
                         <p>Finished actions</p>
                     </button>
-                    <button className="cat-btn tense simple-present" onClick={() => setSelectedTense(TenseType.SIMPLE_PRESENT)}>
+                    <button className="cat-btn tense simple-present" onClick={() => selectTense(TenseType.SIMPLE_PRESENT)}>
                         <div className="icon">👇</div>
                         <h3>Simple Present</h3>
                         <p>Facts & Habits</p>
                     </button>
-                    <button className="cat-btn tense simple-future" onClick={() => setSelectedTense(TenseType.SIMPLE_FUTURE)}>
+                    <button className="cat-btn tense simple-future" onClick={() => selectTense(TenseType.SIMPLE_FUTURE)}>
                         <div className="icon">🚀</div>
                         <h3>Simple Future</h3>
                         <p>What comes next</p>
                     </button>
-                    <button className="cat-btn tense progressive" onClick={() => setSelectedTense(TenseType.PAST_PROGRESSIVE)}>
+                    <button className="cat-btn tense progressive" onClick={() => selectTense(TenseType.PAST_PROGRESSIVE)}>
                         <div className="icon">🏃</div>
                         <h3>Past Progressive</h3>
                         <p>Note: Also covers Present Progressive</p>
                     </button>
-                    <button className="cat-btn tense progressive" onClick={() => setSelectedTense(TenseType.PRESENT_PROGRESSIVE)}>
+                    <button className="cat-btn tense progressive" onClick={() => selectTense(TenseType.PRESENT_PROGRESSIVE)}>
                         <div className="icon">🏄</div>
                         <h3>Present Progressive</h3>
                         <p>Happening now</p>
                     </button>
-                    <button className="cat-btn tense perfect" onClick={() => setSelectedTense(TenseType.PAST_PERFECT)}>
+                    <button className="cat-btn tense perfect" onClick={() => selectTense(TenseType.PAST_PERFECT)}>
                         <div className="icon">🕰️</div>
                         <h3>Past Perfect</h3>
                         <p>Before the past</p>
                     </button>
-                    <button className="cat-btn tense perfect" onClick={() => setSelectedTense(TenseType.PRESENT_PERFECT)}>
+                    <button className="cat-btn tense perfect" onClick={() => selectTense(TenseType.PRESENT_PERFECT)}>
                         <div className="icon">✅</div>
                         <h3>Present Perfect</h3>
                         <p>Past affecting now</p>
                     </button>
-                    <button className="cat-btn tense modal" onClick={() => setSelectedTense(TenseType.MODAL)}>
+                    <button className="cat-btn tense modal" onClick={() => selectTense(TenseType.MODAL)}>
                         <div className="icon">🦸</div>
                         <h3>Modals</h3>
                         <p>Can, Must, Should</p>
@@ -445,12 +434,12 @@ export const PracticeContainer: React.FC = () => {
                 <button className="back-link" onClick={handleBackToModules} style={{ alignSelf: 'flex-start' }}>← modules</button>
                 <h2>Choose Voice to Practice</h2>
                 <div className="category-grid">
-                    <button className="cat-btn main" onClick={() => setSelectedVoice(VoiceType.ACTIVE)}>
+                    <button className="cat-btn main" onClick={() => selectVoice(VoiceType.ACTIVE)}>
                         <div className="icon">📢</div>
                         <h3>Active Voice</h3>
                         <p>Subject does the action!</p>
                     </button>
-                    <button className="cat-btn sub" onClick={() => setSelectedVoice(VoiceType.PASSIVE)}>
+                    <button className="cat-btn sub" onClick={() => selectVoice(VoiceType.PASSIVE)}>
                         <div className="icon">🕵️</div>
                         <h3>Passive Voice</h3>
                         <p>Action happens to subject!</p>
@@ -467,28 +456,28 @@ export const PracticeContainer: React.FC = () => {
                 <button className="back-link" onClick={handleBackToModules} style={{ alignSelf: 'flex-start' }}>← modules</button>
                 <h2>Choose a Word Class to Practice</h2>
                 <div className="category-grid">
-                    <button className="cat-btn word-class" onClick={() => setSelectedWordClass(WordClassType.NOUN)}>
+                    <button className="cat-btn word-class" onClick={() => selectWordClass(WordClassType.NOUN)}>
                         <div className="icon">📦</div><h3>Nouns</h3><p>Naming words</p>
                     </button>
-                    <button className="cat-btn word-class" onClick={() => setSelectedWordClass(WordClassType.VERB)}>
+                    <button className="cat-btn word-class" onClick={() => selectWordClass(WordClassType.VERB)}>
                         <div className="icon">🏃</div><h3>Verbs</h3><p>Action words</p>
                     </button>
-                    <button className="cat-btn word-class" onClick={() => setSelectedWordClass(WordClassType.ADJECTIVE)}>
+                    <button className="cat-btn word-class" onClick={() => selectWordClass(WordClassType.ADJECTIVE)}>
                         <div className="icon">🎨</div><h3>Adjectives</h3><p>Describing nouns</p>
                     </button>
-                    <button className="cat-btn word-class" onClick={() => setSelectedWordClass(WordClassType.ADVERB)}>
+                    <button className="cat-btn word-class" onClick={() => selectWordClass(WordClassType.ADVERB)}>
                         <div className="icon">⚡</div><h3>Adverbs</h3><p>Describing verbs</p>
                     </button>
-                    <button className="cat-btn word-class" onClick={() => setSelectedWordClass(WordClassType.PRONOUN)}>
+                    <button className="cat-btn word-class" onClick={() => selectWordClass(WordClassType.PRONOUN)}>
                         <div className="icon">👤</div><h3>Pronouns</h3><p>He, She, It</p>
                     </button>
-                    <button className="cat-btn word-class" onClick={() => setSelectedWordClass(WordClassType.PREPOSITION)}>
+                    <button className="cat-btn word-class" onClick={() => selectWordClass(WordClassType.PREPOSITION)}>
                         <div className="icon">📍</div><h3>Prepositions</h3><p>Position words</p>
                     </button>
-                    <button className="cat-btn word-class" onClick={() => setSelectedWordClass(WordClassType.DETERMINER)}>
+                    <button className="cat-btn word-class" onClick={() => selectWordClass(WordClassType.DETERMINER)}>
                         <div className="icon">👈</div><h3>Determiners</h3><p>The, A, That</p>
                     </button>
-                    <button className="cat-btn word-class" onClick={() => setSelectedWordClass(WordClassType.INTERJECTION)}>
+                    <button className="cat-btn word-class" onClick={() => selectWordClass(WordClassType.INTERJECTION)}>
                         <div className="icon">❗</div><h3>Interjections</h3><p>Wow! Ouch!</p>
                     </button>
                 </div>
@@ -503,19 +492,19 @@ export const PracticeContainer: React.FC = () => {
                 <button className="back-link" onClick={handleBackToModules} style={{ alignSelf: 'flex-start' }}>← modules</button>
                 <h2>Choose Punctuation to Practice</h2>
                 <div className="category-grid">
-                    <button className="cat-btn main" onClick={() => setSelectedPunctuation(ClauseType.DIRECT_SPEECH)}>
+                    <button className="cat-btn main" onClick={() => selectPunctuation(ClauseType.DIRECT_SPEECH)}>
                         <div className="icon">💬</div><h3>Direct Speech</h3><p>How to use speech marks!</p>
                     </button>
-                    <button className="cat-btn main" onClick={() => setSelectedPunctuation(ClauseType.APOSTROPHE_OMISSION)}>
+                    <button className="cat-btn main" onClick={() => selectPunctuation(ClauseType.APOSTROPHE_OMISSION)}>
                         <div className="icon">✂️</div><h3>Apostrophes: Omission</h3><p>Don't, can't, it's...</p>
                     </button>
-                    <button className="cat-btn main" onClick={() => setSelectedPunctuation(ClauseType.APOSTROPHE_POSSESSION)}>
+                    <button className="cat-btn main" onClick={() => selectPunctuation(ClauseType.APOSTROPHE_POSSESSION)}>
                         <div className="icon">🏠</div><h3>Apostrophes: Possession</h3><p>Sam's, boys', children's...</p>
                     </button>
-                    <button className="cat-btn main" onClick={() => setSelectedPunctuation(ClauseType.CLAUSE_BOUNDARIES)}>
+                    <button className="cat-btn main" onClick={() => selectPunctuation(ClauseType.CLAUSE_BOUNDARIES)}>
                         <div className="icon">⚖️</div><h3>Clause Boundaries</h3><p>Semi-colons, colons & dashes</p>
                     </button>
-                    <button className="cat-btn main" onClick={() => setSelectedPunctuation(ClauseType.COMMAS)}>
+                    <button className="cat-btn main" onClick={() => selectPunctuation(ClauseType.COMMAS)}>
                         <div className="icon">✍️</div><h3>Commas</h3><p>Lists, fronted adverbials and clear meanings</p>
                     </button>
                 </div>
@@ -524,66 +513,63 @@ export const PracticeContainer: React.FC = () => {
         );
     }
 
-    // Final safety check
     if (!currentQuestion) return null;
 
-    const showTaskAboveChoices = isSentenceFunctions && isMC;
+    const { chunks, options, correctSentence, sentence, correctAnswer, text } = currentQuestion;
+    const showTaskAboveChoices = hasDirectPractice && options !== undefined;
 
-    // 8. Main Render (Game Area)
     return (
         <div className="practice-container">
             <div className="header-info">
-                <button className="back-link" onClick={handleLeaveTopic}>← {isSentenceFunctions ? 'modules' : 'Menu'}</button>
+                <button className="back-link" onClick={handleLeaveTopic}>← {isPhraseClausePractice ? 'topics' : isSentenceFunctions ? 'modules' : 'Menu'}</button>
                 <span className="question-counter">Question {currentIndex + 1} / {shuffledQuestions.length}</span>
                 <span className="streak-badge">🔥 Streak</span>
             </div>
 
             {!showTaskAboveChoices && (
                 <div className="instruction-card">
-                    <h2>{currentQuestion.instructions || (isMC ? "Choose the correct option" : (currentQuestion.text || currentQuestion.question || "Find the answer"))}</h2>
+                    <h2>{currentQuestion.instructions || (options ? "Choose the correct option" : (text || currentQuestion.question || "Find the answer"))}</h2>
                     <div className="mascot-helper">🦉</div>
                 </div>
             )}
 
-            {isHighlight && (
+            {chunks && (
                 <SentenceHighlighter
                     key={currentIndex}
-                    chunks={currentQuestion.chunks}
+                    chunks={chunks}
                     onSelect={handleSelectChunk}
                     selectedChunkId={selectedChunk?.id || null}
                     isAnswered={isAnswered}
                 />
             )}
 
-            {isMC && (
+            {options && (
                 <MultipleChoiceQuestion
                     key={currentIndex}
-                    question={showTaskAboveChoices ? currentQuestion.instructions : (currentQuestion.question || currentQuestion.text || "")}
+                    question={showTaskAboveChoices ? (currentQuestion.instructions ?? 'Choose the correct option') : (currentQuestion.question || text || "")}
                     supportingText={showTaskAboveChoices ? currentQuestion.question : undefined}
-                    options={currentQuestion.options!}
+                    options={options}
                     selectedOptionId={selectedOptionId}
                     isAnswered={isAnswered}
                     onSelect={handleSelectOption}
                 />
             )}
 
-            {isEdit && (
+            {text !== undefined && correctSentence !== undefined && (
                 <PunctuationEditor
-                    key={currentIndex}
-                    originalText={currentQuestion.text!}
-                    correctSentence={currentQuestion.correctSentence!}
+                    key={`${currentIndex}-${attempt}`}
+                    originalText={text}
+                    correctSentence={correctSentence}
                     onComplete={handleEditComplete}
-                    isAnswered={isAnswered}
                 />
             )}
 
-            {isContraction && (
+            {sentence !== undefined && correctAnswer !== undefined && (
                 <ContractionEditor
-                    key={currentIndex}
-                    sentence={currentQuestion.sentence!}
-                    correctAnswer={currentQuestion.correctAnswer!}
+                    key={`${currentIndex}-${attempt}`}
+                    sentence={sentence}
+                    correctAnswer={correctAnswer}
                     onComplete={handleContractionComplete}
-                    isAnswered={isAnswered}
                 />
             )}
 

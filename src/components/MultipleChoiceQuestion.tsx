@@ -1,4 +1,5 @@
 import React, { useId } from 'react';
+import { MarkdownText } from './MarkdownText';
 
 export interface MultipleChoiceOption {
     id: string;
@@ -30,7 +31,7 @@ export const MultipleChoiceQuestion: React.FC<MultipleChoiceQuestionProps> = ({
         <div className="mc-question-container">
             <header className="question-header">
                 <h2 className="question-text" id={questionId}>{question}</h2>
-                {supportingText && <p className="question-context" id={supportingTextId}>{supportingText}</p>}
+                {supportingText && <p className="question-context" id={supportingTextId}><MarkdownText text={supportingText} /></p>}
             </header>
 
             <div

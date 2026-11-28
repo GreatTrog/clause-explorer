@@ -21,7 +21,7 @@ export const ModeSelection: React.FC<ModeSelectionProps> = ({ onSelectMode }) =>
           onClick={() => onSelectMode(AppMode.LEARN)}
         >
           <h2>🎓 Learn</h2>
-          <p>Explore clauses, tenses, voice, word classes, punctuation and sentence functions with clear examples.</p>
+          <p>Explore grammar topics with explanations and worked examples.</p>
         </button>
 
         <button

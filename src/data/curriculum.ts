@@ -1,9 +1,9 @@
 import { ClauseType, TenseType, VoiceType, WordClassType } from '../types';
-import type { SentenceFunction } from '../types';
+import type { GrammarModule, SentenceFunction } from '../types';
 
 export interface LearnPage {
     id: string;
-    type: ClauseType | TenseType | VoiceType | WordClassType | SentenceFunction;
+    type: ClauseType | TenseType | VoiceType | WordClassType | SentenceFunction | GrammarModule;
     title: string;
     definition: string;
     mascotDialogue: string;

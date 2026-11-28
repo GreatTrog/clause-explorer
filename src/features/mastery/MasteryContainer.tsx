@@ -9,19 +9,23 @@ import { APOSTROPHE_OMISSION_MASTERY_QUESTIONS, APOSTROPHE_POSSESSION_MASTERY_QU
 import { CLAUSE_BOUNDARY_MASTERY_QUESTIONS } from '../../data/clauseBoundaryMastery';
 import { COMMA_MASTERY_QUESTIONS } from '../../data/commaMastery';
 import { SENTENCE_FUNCTIONS_MASTERY_QUESTIONS } from '../../data/sentenceFunctionsMastery';
+import { COORDINATING_CONJUNCTIONS_MASTERY_QUESTIONS } from '../../data/coordinatingConjunctionsMastery';
+import { NOUN_PHRASES_MASTERY_QUESTIONS } from '../../data/nounPhrasesMastery';
 import { DragDropZone } from './DragDropZone';
 import { SentenceCompleter } from './SentenceCompleter';
 import { TableClassifier } from './TableClassifier';
 import { WordInputQuestion } from './WordInputQuestion';
 import { WrittenResponse } from './WrittenResponse';
 import { MultiSelectSentence } from './MultiSelectSentence';
+import { WordBankCompleter } from './WordBankCompleter';
 import { PunctuationEditor } from '../practice/PunctuationEditor';
 import { ContractionEditor } from '../practice/ContractionEditor';
 import { SentenceHighlighter } from '../practice/SentenceHighlighter';
 import { FeedbackOverlay } from '../practice/FeedbackOverlay';
-import { useGameState } from '../../context/GameStateContext';
-import { ModuleSelector } from '../../components/ModuleSelector';
-import { GrammarModule, ClauseType } from '../../types';
+import { useGameState } from '../../context/useGameState';
+import { ModuleSelector, PhraseClauseMenu } from '../../components/ModuleSelector';
+import { MarkdownText } from '../../components/MarkdownText';
+import { GrammarModule, ClauseType, isPhraseClauseTopic } from '../../types';
 
 const PUNCTUATION_TOPICS = [
     {
@@ -98,6 +102,12 @@ export const MasteryContainer: React.FC = () => {
         } else if (selectedModule === GrammarModule.SENTENCE_FUNCTIONS) {
             setQuestions(shuffleArray(SENTENCE_FUNCTIONS_MASTERY_QUESTIONS));
             setCurrentIndex(0);
+        } else if (selectedModule === GrammarModule.COORDINATING_CONJUNCTIONS) {
+            setQuestions(shuffleArray(COORDINATING_CONJUNCTIONS_MASTERY_QUESTIONS));
+            setCurrentIndex(0);
+        } else if (selectedModule === GrammarModule.NOUN_PHRASES) {
+            setQuestions(shuffleArray(NOUN_PHRASES_MASTERY_QUESTIONS));
+            setCurrentIndex(0);
         } else if (selectedModule === GrammarModule.PUNCTUATION && selectedPunctuation) {
             const topic = PUNCTUATION_TOPICS.find(({ type }) => type === selectedPunctuation);
             setQuestions(shuffleArray(topic?.questions ?? []));
@@ -111,6 +121,10 @@ export const MasteryContainer: React.FC = () => {
                 <ModuleSelector onSelect={setSelectedModule} />
             </div>
         );
+    }
+
+    if (selectedModule === GrammarModule.PHRASES_CLAUSES_AND_CONJUNCTIONS) {
+        return <PhraseClauseMenu onSelect={setSelectedModule} onBack={() => setSelectedModule(null)} />;
     }
 
     if (selectedModule === GrammarModule.PUNCTUATION && !selectedPunctuation) {
@@ -155,6 +169,7 @@ export const MasteryContainer: React.FC = () => {
     }
 
     const currentQuestion = questions[currentIndex];
+    const parentModule = isPhraseClauseTopic(selectedModule) ? GrammarModule.PHRASES_CLAUSES_AND_CONJUNCTIONS : null;
     // Check if finished based on the potentially empty questions array to avoid errors
     const isFinished = questions.length > 0 && currentIndex >= questions.length;
 
@@ -200,16 +215,22 @@ export const MasteryContainer: React.FC = () => {
         setAttempts(prev => prev + 1); // Incrementing forces child re-mount via key
     };
 
+    const leaveRound = (module: GrammarModule | null) => {
+        setSelectedModule(module);
+        setSelectedPunctuation(null);
+        setQuestions([]);
+        setCurrentIndex(0);
+        setFeedback(null);
+        setAttempts(0);
+    };
+
     if (isFinished) {
         return (
             <div className="container" style={{ textAlign: 'center' }}>
                 <h2>Mastery Complete! 🏆</h2>
                 <div style={{ fontSize: '3rem', margin: '2rem' }}>🎉</div>
                 <p>You've mastered this set!</p>
-                <button className="btn-primary" onClick={() => {
-                    setSelectedPunctuation(null);
-                    setSelectedModule(null);
-                }}>Back to Modules</button>
+                <button className="btn-primary" onClick={() => leaveRound(parentModule)}>{parentModule ? 'Back to Topics' : 'Back to Modules'}</button>
             </div>
         );
     }
@@ -217,7 +238,13 @@ export const MasteryContainer: React.FC = () => {
     return (
         <div className="mastery-container">
             <div className="header-info" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <button className="back-link" onClick={() => selectedModule === GrammarModule.PUNCTUATION ? setSelectedPunctuation(null) : setSelectedModule(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-primary)', textDecoration: 'underline' }}>← {selectedPunctuation ? 'types' : 'modules'}</button>
+                <button
+                    className="back-link"
+                    onClick={() => leaveRound(selectedPunctuation ? GrammarModule.PUNCTUATION : parentModule)}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-primary)', textDecoration: 'underline' }}
+                >
+                    ← {selectedPunctuation ? 'types' : parentModule ? 'topics' : 'modules'}
+                </button>
                 <span className="question-counter">Challenge {currentIndex + 1} / {questions.length}</span>
             </div>
 
@@ -238,7 +265,7 @@ export const MasteryContainer: React.FC = () => {
                         maxWidth: '600px',
                         marginInline: 'auto'
                     }}>
-                        {currentQuestion.question}
+                        <MarkdownText text={currentQuestion.question} />
                     </div>
                 )}
             </div>
@@ -275,6 +302,14 @@ export const MasteryContainer: React.FC = () => {
                     />
                 )}
 
+                {currentQuestion.type === MasteryQuestionType.WORD_BANK && (
+                    <WordBankCompleter
+                        question={currentQuestion}
+                        onComplete={handleQuestionComplete}
+                        isAnswered={!!feedback}
+                    />
+                )}
+
                 {currentQuestion.type === MasteryQuestionType.TABLE && (
                     <TableClassifier
                         question={currentQuestion}
@@ -286,7 +321,6 @@ export const MasteryContainer: React.FC = () => {
                     <WordInputQuestion
                         question={currentQuestion}
                         onComplete={handleQuestionComplete}
-                        isAnswered={!!feedback}
                     />
                 )}
 
@@ -300,7 +334,6 @@ export const MasteryContainer: React.FC = () => {
                         originalText={currentQuestion.originalText}
                         correctSentence={currentQuestion.correctSentence}
                         onComplete={handleQuestionComplete}
-                        isAnswered={!!feedback}
                     />
                 )}
 
@@ -310,7 +343,6 @@ export const MasteryContainer: React.FC = () => {
                         sentence={currentQuestion.sentence}
                         correctAnswer={currentQuestion.correctAnswer}
                         onComplete={handleQuestionComplete}
-                        isAnswered={!!feedback}
                     />
                 )}
             </div>

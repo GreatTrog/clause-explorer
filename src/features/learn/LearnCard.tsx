@@ -113,6 +113,8 @@ export const LearnCard: React.FC<LearnCardProps> = ({ page }) => {
         .badge.relative { background: var(--color-rel-clause); }
         .badge.conjunction { background: var(--color-conjunction); }
         .badge.pronoun { background: var(--color-pronoun); }
+        .badge.coordinating_conjunctions { background: #0369A1; }
+        .badge.noun_phrases { background: #9333EA; }
 
         /* Tenses Badges */
         .badge.simple_past, .badge.simple_present, .badge.simple_future { background: #3B82F6; } /* Blue like Main */

@@ -10,6 +10,7 @@ interface MarkdownTextProps {
  * Supports:
  * - **bold**
  * - *italic*
+ * - __underlined__
  * - \n (newlines)
  * 
  * Does NOT support nested styles heavily or complex markdown.
@@ -39,10 +40,12 @@ export const MarkdownText: React.FC<MarkdownTextProps> = ({ text, className }) =
 };
 
 const parseLine = (line: string) => {
-    // 1. Split by **bold**
-    const parts = line.split(/(\*\*.*?\*\*)/g);
+    const parts = line.split(/(\*\*.*?\*\*|(?<!_)__[^_]+__(?!_))/g);
 
     return parts.map((part, index) => {
+        if (part.startsWith('__') && part.endsWith('__') && part.length > 4) {
+            return <u key={index}>{part.slice(2, -2)}</u>;
+        }
         if (part.startsWith('**') && part.endsWith('**') && part.length >= 4) {
             // Found bold, remove ** and return strong. 
             // We do NOT process italics INSIDE bold in this simple version unless we recurse.

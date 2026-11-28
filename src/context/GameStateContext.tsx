@@ -1,20 +1,7 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ClauseType, TenseType, VoiceType, WordClassType } from '../types';
-import type { UserProgress } from '../types';
-
-interface GameStateContextType {
-    progress: UserProgress;
-    updatePracticeScore: (type: ClauseType, score: number) => void;
-    updateTenseScore: (type: TenseType, score: number) => void;
-    updateVoiceScore: (type: VoiceType, score: number) => void;
-    updateWordClassScore: (type: WordClassType, score: number) => void;
-    updatePunctuationScore: (type: string, score: number) => void;
-    updateSentenceFunctionsScore: (score: number) => void;
-    updateMasteryScore: (score: number) => void;
-    incrementStreak: () => void;
-    resetStreak: () => void;
-    markLearnCompleted: () => void;
-}
+import type { GrammarModule, UserProgress } from '../types';
+import { GameStateContext } from './useGameState';
 
 const INITIAL_PROGRESS: UserProgress = {
     learnCompleted: false,
@@ -62,10 +49,9 @@ const INITIAL_PROGRESS: UserProgress = {
     },
     masteryScore: 0,
     sentenceFunctionsScore: 0,
+    modulePracticeScores: {},
     streak: 0,
 };
-
-const GameStateContext = createContext<GameStateContextType | undefined>(undefined);
 
 export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [progress, setProgress] = useState<UserProgress>(() => {
@@ -87,6 +73,7 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         }
         migrated.punctuationScores = { ...INITIAL_PROGRESS.punctuationScores, ...migrated.punctuationScores };
         migrated.sentenceFunctionsScore ??= INITIAL_PROGRESS.sentenceFunctionsScore;
+        migrated.modulePracticeScores ??= INITIAL_PROGRESS.modulePracticeScores;
 
         return migrated;
     });
@@ -159,6 +146,16 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         }));
     };
 
+    const updateModulePracticeScore = (module: GrammarModule, score: number) => {
+        setProgress(prev => ({
+            ...prev,
+            modulePracticeScores: {
+                ...prev.modulePracticeScores,
+                [module]: Math.max(prev.modulePracticeScores[module] ?? 0, score),
+            },
+        }));
+    };
+
     const incrementStreak = () => {
         setProgress(prev => ({ ...prev, streak: prev.streak + 1 }));
     };
@@ -180,6 +177,7 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({ chi
             updateWordClassScore,
             updatePunctuationScore,
             updateSentenceFunctionsScore,
+            updateModulePracticeScore,
             updateMasteryScore,
             incrementStreak,
             resetStreak,
@@ -188,12 +186,4 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({ chi
             {children}
         </GameStateContext.Provider>
     );
-};
-
-export const useGameState = () => {
-    const context = useContext(GameStateContext);
-    if (!context) {
-        throw new Error('useGameState must be used within a GameStateProvider');
-    }
-    return context;
 };

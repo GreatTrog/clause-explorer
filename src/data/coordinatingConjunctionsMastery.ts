@@ -1,0 +1,105 @@
+import { GrammarModule } from '../types';
+import { MasteryQuestionType } from './masteryQuestions';
+import type { MasteryQuestion } from './masteryQuestions';
+import { questionChoices, wordChoices } from './questionChoices';
+
+export const COORDINATING_CONJUNCTIONS_MASTERY_QUESTIONS: MasteryQuestion[] = [
+    {
+        id: 'coordinating-mastery-single',
+        type: MasteryQuestionType.SELECT,
+        clauseType: GrammarModule.COORDINATING_CONJUNCTIONS,
+        instructions: 'Select the co-ordinating conjunction in the sentence.',
+        chunks: wordChoices('While the lamps were being fixed, we used torches, but we switched them off as soon as the lights came back.', ['but']),
+        explanation: '“But” joins “we used torches” to “we switched them off”. “While” and “as soon as” introduce subordinate clauses.',
+    },
+    {
+        id: 'coordinating-mastery-two-links',
+        type: MasteryQuestionType.MULTI_SELECT,
+        instructions: 'Select the two co-ordinating conjunctions in the sentence.',
+        chunks: wordChoices('Although Ren had packed gloves and a hat, she could wear her thick coat or borrow a jacket if it became colder.', ['and', 'or']),
+        explanation: '“And” joins items Ren packed. “Or” joins the choices she had. “Although” and “if” introduce subordinate clauses.',
+    },
+    {
+        id: 'coordinating-mastery-all-conjunctions',
+        type: MasteryQuestionType.MULTI_SELECT,
+        instructions: 'Select all the conjunctions in this passage.',
+        chunks: wordChoices('Mara stopped because her shoelace snapped. Joel waited and held her bag while she tied a knot.', ['because', 'and', 'while']),
+        explanation: '“Because” introduces a reason and “while” introduces what was happening at the same time. “And” joins two things Joel did.',
+    },
+    {
+        id: 'coordinating-mastery-which-sentences',
+        type: MasteryQuestionType.MULTI_SELECT,
+        instructions: 'Select the two sentences that contain a co-ordinating conjunction.',
+        chunks: [
+            { id: '1', text: 'We stayed under cover until the rain eased.', isCorrect: false },
+            { id: '2', text: 'The path was narrow but well marked.', isCorrect: true },
+            { id: '3', text: 'Most walkers reached the shelter before dusk.', isCorrect: false },
+            { id: '4', text: 'Should we take the coast path or follow the river?', isCorrect: true },
+        ],
+        explanation: '“But” contrasts two descriptions of the path. “Or” gives a choice of routes.',
+    },
+    {
+        id: 'coordinating-mastery-matching',
+        type: MasteryQuestionType.TABLE,
+        instructions: 'Match each sentence to the conjunction that best completes it. Use each conjunction once.',
+        rowHeader: 'Sentence',
+        columns: ['or', 'but', 'and'],
+        rows: [
+            { id: '1', text: 'The key turned, ___ the lock would not open.', correctType: 'but' },
+            { id: '2', text: 'Bring both a notebook ___ a pencil.', correctType: 'and' },
+            { id: '3', text: 'Choose either a paper badge ___ a cloth badge.', correctType: 'or' },
+        ],
+        explanation: '“But” shows a contrast, “and” works with “both”, and “or” works with “either” to offer a choice.',
+    },
+    {
+        id: 'coordinating-mastery-mixed-matching',
+        type: MasteryQuestionType.TABLE,
+        instructions: 'Match each conjunction to its type. Use the whole sentence to help you.',
+        rowHeader: 'Sentence',
+        columns: ['Co-ordinating', 'Subordinating'],
+        rows: [
+            { id: '1', text: 'Although the path was steep, Eva kept going.', correctType: 'Subordinating' },
+            { id: '2', text: 'Eva reached the summit and her brother arrived a minute later.', correctType: 'Co-ordinating' },
+            { id: '3', text: 'They rested because they were tired.', correctType: 'Subordinating' },
+            { id: '4', text: 'They could walk down the track or take the cable car.', correctType: 'Co-ordinating' },
+        ],
+        explanation: '“Although” and “because” introduce subordinate clauses. “And” joins main clauses and “or” joins possible actions.',
+    },
+    {
+        id: 'coordinating-mastery-packing',
+        type: MasteryQuestionType.WORD_BANK,
+        instructions: 'Complete the sentence with words from the box. Use each conjunction once.',
+        sentenceParts: ['Pack both a towel ', ' your goggles in either a rucksack ', ' a kit bag, ', ' leave your phone at home.'],
+        wordBank: ['but', 'or', 'and'],
+        answers: ['and', 'or', 'but'],
+        explanation: 'Pack both items, choose between the two bags, and use “but” to introduce what you must leave behind.',
+    },
+    {
+        id: 'coordinating-mastery-tickets',
+        type: MasteryQuestionType.WORD_BANK,
+        instructions: 'Put the three co-ordinating conjunctions in the correct gaps. Use each one once.',
+        sentenceParts: ['You can pay either with cash ', ' by card, ', ' you need both a ticket ', ' a wristband to enter.'],
+        wordBank: ['and', 'but', 'or'],
+        answers: ['or', 'but', 'and'],
+        explanation: '“Or” offers a choice of payments, “but” introduces the requirement, and “and” links the two things you need.',
+    },
+    {
+        id: 'coordinating-mastery-contrast',
+        type: MasteryQuestionType.TEXT_INPUT,
+        instructions: 'Write one co-ordinating conjunction to show a contrast between the two clauses.',
+        sentenceBefore: 'The watch looked broken,',
+        sentenceAfter: 'it still kept perfect time.',
+        correctAnswer: 'but',
+        caseInsensitive: true,
+        explanation: '“But” shows the contrast between how the watch looked and how well it worked.',
+    },
+    {
+        id: 'coordinating-mastery-choice',
+        type: MasteryQuestionType.COMPLETE,
+        instructions: 'Choose the co-ordinating conjunction that offers a choice between the two main clauses.',
+        sentenceBefore: 'We could perform first,',
+        sentenceAfter: 'we could wait until after the interval.',
+        options: questionChoices('or', ['but', 'and', 'because']),
+        explanation: '“Or” gives two alternatives. Each main clause could stand alone.',
+    },
+];

@@ -8,15 +8,23 @@ export const AppMode = {
 export type AppMode = typeof AppMode[keyof typeof AppMode];
 
 export const GrammarModule = {
+    PHRASES_CLAUSES_AND_CONJUNCTIONS: 'PHRASES_CLAUSES_AND_CONJUNCTIONS',
     CLAUSES: 'CLAUSES',
     TENSES: 'TENSES',
     VOICE: 'VOICE',
     WORD_CLASSES: 'WORD_CLASSES',
     PUNCTUATION: 'PUNCTUATION',
     SENTENCE_FUNCTIONS: 'SENTENCE_FUNCTIONS',
+    COORDINATING_CONJUNCTIONS: 'COORDINATING_CONJUNCTIONS',
+    NOUN_PHRASES: 'NOUN_PHRASES',
 } as const;
 
 export type GrammarModule = typeof GrammarModule[keyof typeof GrammarModule];
+
+export const isPhraseClauseTopic = (module: GrammarModule): boolean =>
+    module === GrammarModule.CLAUSES ||
+    module === GrammarModule.COORDINATING_CONJUNCTIONS ||
+    module === GrammarModule.NOUN_PHRASES;
 
 export const ClauseType = {
     MAIN: 'MAIN',
@@ -83,6 +91,7 @@ export interface UserProgress {
     wordClassScores: Record<WordClassType, number>;
     punctuationScores: Record<string, number>;
     sentenceFunctionsScore: number;
+    modulePracticeScores: Partial<Record<GrammarModule, number>>;
     masteryScore: number;
     streak: number;
 }
@@ -95,6 +104,8 @@ export const getClauseDisplayName = (type: string): string => {
         case ClauseType.RELATIVE: return 'Relative Clause';
         case ClauseType.CONJUNCTION: return 'Subordinating Conjunction';
         case ClauseType.PRONOUN: return 'Relative Pronoun'; // Keeps legacy Clause pronoun
+        case GrammarModule.COORDINATING_CONJUNCTIONS: return 'Co-ordinating Conjunctions';
+        case GrammarModule.NOUN_PHRASES: return 'Noun Phrases';
 
         // Tenses
         case TenseType.SIMPLE_PAST: return 'Simple Past';

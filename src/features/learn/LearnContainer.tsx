@@ -8,10 +8,12 @@ import { APOSTROPHE_OMISSION_CURRICULUM, APOSTROPHE_POSSESSION_CURRICULUM } from
 import { CLAUSE_BOUNDARY_CURRICULUM } from '../../data/clauseBoundaryCurriculum';
 import { COMMA_CURRICULUM } from '../../data/commaCurriculum';
 import { SENTENCE_FUNCTIONS_CURRICULUM } from '../../data/sentenceFunctionsCurriculum';
+import { COORDINATING_CONJUNCTIONS_CURRICULUM } from '../../data/coordinatingConjunctionsCurriculum';
+import { NOUN_PHRASES_CURRICULUM } from '../../data/nounPhrasesCurriculum';
 import { LearnCard } from './LearnCard';
-import { useGameState } from '../../context/GameStateContext';
-import { ModuleSelector } from '../../components/ModuleSelector';
-import { GrammarModule, WordClassType, ClauseType } from '../../types';
+import { useGameState } from '../../context/useGameState';
+import { ModuleSelector, PhraseClauseMenu } from '../../components/ModuleSelector';
+import { GrammarModule, WordClassType, ClauseType, isPhraseClauseTopic } from '../../types';
 
 interface LearnContainerProps {
   onComplete: () => void;
@@ -31,6 +33,12 @@ export const LearnContainer: React.FC<LearnContainerProps> = ({ onComplete }) =>
       </div>
     );
   }
+
+  if (selectedModule === GrammarModule.PHRASES_CLAUSES_AND_CONJUNCTIONS) {
+    return <PhraseClauseMenu onSelect={setSelectedModule} onBack={() => setSelectedModule(null)} />;
+  }
+
+  const parentModule = isPhraseClauseTopic(selectedModule) ? GrammarModule.PHRASES_CLAUSES_AND_CONJUNCTIONS : null;
 
   // --- MENU STYLES (Reused) ---
   const MENU_STYLES = `
@@ -201,6 +209,10 @@ export const LearnContainer: React.FC<LearnContainerProps> = ({ onComplete }) =>
     content = VOICE_CURRICULUM;
   } else if (selectedModule === GrammarModule.SENTENCE_FUNCTIONS) {
     content = SENTENCE_FUNCTIONS_CURRICULUM;
+  } else if (selectedModule === GrammarModule.COORDINATING_CONJUNCTIONS) {
+    content = COORDINATING_CONJUNCTIONS_CURRICULUM;
+  } else if (selectedModule === GrammarModule.NOUN_PHRASES) {
+    content = NOUN_PHRASES_CURRICULUM;
   } else if (selectedModule === GrammarModule.WORD_CLASSES) {
     // If we have a specific class selected, filter only those pages
     if (selectedWordClass) {
@@ -228,7 +240,7 @@ export const LearnContainer: React.FC<LearnContainerProps> = ({ onComplete }) =>
       <div className="container" style={{ textAlign: 'center', marginTop: '4rem' }}>
         <h2>🚧 Content Coming Soon! 🚧</h2>
         <p>We are building this right now.</p>
-        <button className="btn-primary" onClick={() => setSelectedModule(null)}>Choose Another Topic</button>
+        <button className="btn-primary" onClick={() => setSelectedModule(parentModule)}>Choose Another Topic</button>
       </div>
     );
   }
@@ -270,14 +282,14 @@ export const LearnContainer: React.FC<LearnContainerProps> = ({ onComplete }) =>
       return;
     }
 
-    setSelectedModule(null);
+    setSelectedModule(parentModule);
     setCurrentIndex(0);
   };
 
   return (
     <div className="learn-container">
       <div className="header-nav" style={{ marginBottom: '1rem' }}>
-        <button className="back-link" onClick={handleBackToModules}>← {selectedWordClass || selectedPunctuation ? 'topics' : 'modules'}</button>
+        <button className="back-link" onClick={handleBackToModules}>← {selectedWordClass || selectedPunctuation || parentModule ? 'topics' : 'modules'}</button>
       </div>
 
       <div className="progress-bar-container">

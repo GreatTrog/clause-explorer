@@ -9,6 +9,7 @@ export const MasteryQuestionType = {
     PUNCTUATION_EDIT: 'PUNCTUATION_EDIT',
     CONTRACTION_EDIT: 'CONTRACTION_EDIT',
     MULTI_SELECT: 'MULTI_SELECT',
+    WORD_BANK: 'WORD_BANK',
     WRITTEN_RESPONSE: 'WRITTEN_RESPONSE',
 } as const;
 
@@ -69,6 +70,17 @@ export interface TextInputQuestion {
     correctAnswer: string;
     promptLabel?: string; // e.g. "(to run)"
     fullSentence?: boolean;
+    caseInsensitive?: boolean;
+}
+
+export interface WordBankQuestion {
+    type: typeof MasteryQuestionType.WORD_BANK;
+    id: string;
+    instructions: string;
+    question?: string;
+    sentenceParts: [string, ...string[]];
+    wordBank: string[];
+    answers: string[];
 }
 
 export interface WrittenResponseQuestion {
@@ -116,7 +128,7 @@ export interface TableQuestion {
 
 export type MasteryQuestion = (
     SelectQuestion | DragDropQuestion | CompleteQuestion | TableQuestion | TextInputQuestion |
-    PunctuationEditQuestion | ContractionEditQuestion | MultiSelectQuestion | WrittenResponseQuestion
+    PunctuationEditQuestion | ContractionEditQuestion | MultiSelectQuestion | WrittenResponseQuestion | WordBankQuestion
 ) & { explanation?: string };
 
 export const MASTERY_QUESTIONS: MasteryQuestion[] = [

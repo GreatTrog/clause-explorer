@@ -1,35 +1,22 @@
-import React, { useState, useEffect, useId, useRef } from 'react';
+import React, { useState, useId } from 'react';
 
 interface PunctuationEditorProps {
     originalText: string;
     correctSentence: string | string[];
     onComplete: (isCorrect: boolean) => void;
-    isAnswered: boolean;
 }
 
-export const PunctuationEditor: React.FC<PunctuationEditorProps> = ({ originalText, correctSentence, onComplete, isAnswered }) => {
+export const PunctuationEditor: React.FC<PunctuationEditorProps> = ({ originalText, correctSentence, onComplete }) => {
     const [userInput, setUserInput] = useState(originalText);
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
     const editorId = useId();
-    const textareaRef = useRef<HTMLTextAreaElement>(null);
-
-    useEffect(() => {
-        if (!isAnswered) {
-            setUserInput(originalText);
-            setIsSubmitted(false);
-            setIsCorrect(null);
-            if (textareaRef.current) {
-                textareaRef.current.focus();
-            }
-        }
-    }, [originalText, isAnswered]);
 
     const handleSubmit = () => {
         const normalizePunctuation = (text: string) => {
             return text
                 .replace(/[—–]/g, '-') // Normalize dashes to hyphens
-                .replace(/\s*([;:\-])\s*/g, '$1') // Remove spaces around ; : -
+                .replace(/\s*([;:-])\s*/g, '$1') // Remove spaces around ; : -
                 .trim();
         };
 
@@ -74,7 +61,7 @@ export const PunctuationEditor: React.FC<PunctuationEditorProps> = ({ originalTe
                 <label className="instruction-mini" htmlFor={editorId}>Edit the text below to use correct punctuation.</label>
                 <textarea
                     id={editorId}
-                    ref={textareaRef}
+                    autoFocus
                     value={userInput}
                     onChange={(e) => setUserInput(e.target.value)}
                     disabled={isSubmitted}

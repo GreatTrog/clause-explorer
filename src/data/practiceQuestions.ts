@@ -1,4 +1,5 @@
 import { ClauseType, TenseType, VoiceType, WordClassType } from '../types';
+import type { GrammarModule } from '../types';
 
 export interface Chunk {
     id: string;
@@ -6,17 +7,22 @@ export interface Chunk {
     isCorrect: boolean;
 }
 
-export interface PracticeQuestion {
+export interface PracticeQuestionContent {
     id: string;
-    type: ClauseType | TenseType | VoiceType | WordClassType;
     instructions?: string; // Optional because sometime we use question text
     text?: string; // Some questions use text instead of instructions
-    hint: string;
+    hint?: string;
     chunks?: Chunk[]; // Optional for Highlight questions
     options?: { id: string; text: string; isCorrect: boolean }[]; // Optional for MC questions
     correctSentence?: string | string[]; // For PunctuationEditor
+    sentence?: string; // For ContractionEditor
+    correctAnswer?: string | string[]; // For ContractionEditor
     explanation?: string; // Explanation for answer
     question?: string; // Text for MC questions
+}
+
+export interface PracticeQuestion extends PracticeQuestionContent {
+    type: ClauseType | TenseType | VoiceType | WordClassType | GrammarModule;
 }
 
 // Helper to generate chunks where one is correct

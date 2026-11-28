@@ -1,29 +1,16 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import { MarkdownText } from '../../components/MarkdownText';
 
 interface ContractionEditorProps {
     sentence: string;
     correctAnswer: string | string[];
     onComplete: (isCorrect: boolean) => void;
-    isAnswered: boolean;
 }
 
-export const ContractionEditor: React.FC<ContractionEditorProps> = ({ sentence, correctAnswer, onComplete, isAnswered }) => {
+export const ContractionEditor: React.FC<ContractionEditorProps> = ({ sentence, correctAnswer, onComplete }) => {
     const [userInput, setUserInput] = useState('');
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
-    const inputRef = useRef<HTMLInputElement>(null);
-
-    useEffect(() => {
-        if (!isAnswered) {
-            setUserInput('');
-            setIsSubmitted(false);
-            setIsCorrect(null);
-            if (inputRef.current) {
-                inputRef.current.focus();
-            }
-        }
-    }, [sentence, isAnswered]);
 
     const handleSubmit = () => {
         const cleanUser = userInput.trim();
@@ -40,6 +27,7 @@ export const ContractionEditor: React.FC<ContractionEditorProps> = ({ sentence, 
 
     const handleKeyDown = (e: React.KeyboardEvent) => {
         if (e.key === 'Enter' && userInput.trim() && !isSubmitted) {
+            e.preventDefault();
             handleSubmit();
         }
     };
@@ -53,8 +41,8 @@ export const ContractionEditor: React.FC<ContractionEditorProps> = ({ sentence, 
 
                 <div className="input-group">
                     <input
-                        ref={inputRef}
                         type="text"
+                        autoFocus
                         value={userInput}
                         onChange={(e) => setUserInput(e.target.value)}
                         onKeyDown={handleKeyDown}

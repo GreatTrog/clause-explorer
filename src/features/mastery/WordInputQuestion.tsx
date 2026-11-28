@@ -4,34 +4,28 @@ import type { TextInputQuestion } from '../../data/masteryQuestions';
 interface WordInputQuestionProps {
     question: TextInputQuestion;
     onComplete: (isSuccess: boolean) => void;
-    isAnswered?: boolean;
 }
 
-export const WordInputQuestion: React.FC<WordInputQuestionProps> = ({ question, onComplete, isAnswered }) => {
+export const WordInputQuestion: React.FC<WordInputQuestionProps> = ({ question, onComplete }) => {
     const [input, setInput] = useState('');
     const [status, setStatus] = useState<'IDLE' | 'CORRECT' | 'INCORRECT'>('IDLE');
-    const inputRef = useRef<HTMLInputElement>(null);
     const feedbackTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
     useEffect(() => () => clearTimeout(feedbackTimer.current), []);
-
-    useEffect(() => {
-        // Reset state when question changes or if explicitly reset via isAnswered being false after being true
-        if (!isAnswered) {
-            setInput('');
-            setStatus('IDLE');
-            if (inputRef.current) inputRef.current.focus();
-        }
-    }, [question.id, isAnswered]);
 
     const handleSubmit = (e?: React.FormEvent) => {
         if (e) e.preventDefault();
         if (status !== 'IDLE') return;
 
-        const cleanInput = question.fullSentence ? input.trim().replace(/\s+/g, ' ') : input.trim();
+        const cleanInput = question.fullSentence || question.caseInsensitive
+            ? input.trim().replace(/\s+/g, ' ')
+            : input.trim();
         const cleanAnswer = question.correctAnswer.trim();
+        const isCorrect = question.caseInsensitive
+            ? cleanInput.toLowerCase() === cleanAnswer.toLowerCase()
+            : cleanInput === cleanAnswer;
 
-        if (cleanInput === cleanAnswer) {
+        if (isCorrect) {
             setStatus('CORRECT');
             feedbackTimer.current = setTimeout(() => onComplete(true), 1500);
         } else {
@@ -46,8 +40,8 @@ export const WordInputQuestion: React.FC<WordInputQuestionProps> = ({ question, 
                 <span className="sentence-part">{question.sentenceBefore}</span>
                 <form onSubmit={handleSubmit} className={question.fullSentence ? 'input-form full-sentence' : 'input-form'}>
                     <input
-                        ref={inputRef}
                         type="text"
+                        autoFocus
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
                         className={`word-input ${status.toLowerCase()}`}

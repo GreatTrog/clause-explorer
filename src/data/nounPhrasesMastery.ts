@@ -1,0 +1,101 @@
+import { MasteryQuestionType } from './masteryQuestions';
+import type { MasteryQuestion } from './masteryQuestions';
+import { wordChoices } from './questionChoices';
+
+const longest = (id: string, before: string, phrase: string, after: string, explanation: string): MasteryQuestion => ({
+    id: `noun-phrases-mastery-${id}`,
+    type: MasteryQuestionType.MULTI_SELECT,
+    instructions: 'Select every word in the longest noun phrase in the sentence.',
+    chunks: [before, phrase, after].flatMap((part, partIndex) =>
+        wordChoices(part, []).map(chunk => ({ ...chunk, id: `${partIndex}-${chunk.id}`, isCorrect: partIndex === 1 }))),
+    explanation,
+});
+
+export const NOUN_PHRASES_MASTERY_QUESTIONS: MasteryQuestion[] = [
+    longest('kites', '', 'Those three bright paper kites ', 'rose above the field.',
+        '“Those three bright paper kites” includes all the words before “kites” that tell us which ones rose.'),
+    longest('map', '', 'The map of the island ', 'slipped from my pocket.',
+        '“Of the island” tells you which map. The complete phrase ends just before “slipped”.'),
+    longest('drum', 'Zahra lifted ', 'the little drum with the red strap ', 'carefully.',
+        '“With the red strap” describes the drum. “Carefully” describes how Zahra lifted it.'),
+    longest('suitcase', '', 'The suitcase that had a broken handle ', 'was empty.',
+        'The relative clause “that had a broken handle” identifies the suitcase and belongs inside the whole noun phrase.'),
+    {
+        id: 'noun-phrases-mastery-match',
+        type: MasteryQuestionType.TABLE,
+        instructions: 'Match each group of words to its grammatical term. Use each term once.',
+        rowHeader: 'Group of words',
+        columns: ['Noun phrase', 'Main clause', 'Subordinate clause'],
+        rows: [
+            { id: '1', text: 'as the snow began to melt', correctType: 'Subordinate clause' },
+            { id: '2', text: 'the narrow track beside the wall', correctType: 'Noun phrase' },
+            { id: '3', text: 'the walkers set off', correctType: 'Main clause' },
+        ],
+        explanation: 'The first group depends on another clause. The second is built around “track”. The last could be a sentence by itself.',
+    },
+    {
+        id: 'noun-phrases-mastery-part-or-whole',
+        type: MasteryQuestionType.TABLE,
+        instructions: 'Match each group from the sentence to its grammatical term.',
+        question: 'Before the doors opened, the band with the matching jackets waited.',
+        rowHeader: 'Group of words',
+        columns: ['Preposition phrase', 'Subordinate clause', 'Noun phrase'],
+        rows: [
+            { id: '1', text: 'the band with the matching jackets', correctType: 'Noun phrase' },
+            { id: '2', text: 'with the matching jackets', correctType: 'Preposition phrase' },
+            { id: '3', text: 'Before the doors opened', correctType: 'Subordinate clause' },
+        ],
+        explanation: 'The whole noun phrase is built around “band”. “With” starts the preposition phrase, and “Before” introduces the clause about the doors opening.',
+    },
+    {
+        id: 'noun-phrases-mastery-term',
+        type: MasteryQuestionType.TEXT_INPUT,
+        instructions: 'Write the grammatical term for the underlined words. Use two words.',
+        question: 'The souvenir was __a small model of the harbour__.',
+        sentenceBefore: '',
+        sentenceAfter: '',
+        correctAnswer: 'noun phrase',
+        promptLabel: 'Type the grammatical term',
+        fullSentence: true,
+        caseInsensitive: true,
+        explanation: 'The underlined words form a noun phrase. “Model” is its head noun.',
+    },
+    {
+        id: 'noun-phrases-mastery-relative',
+        type: MasteryQuestionType.TEXT_INPUT,
+        instructions: 'Write the most specific grammatical term for the underlined words. Use two words.',
+        question: 'The apprentice __who fixed the clock__ checked the time.',
+        sentenceBefore: '',
+        sentenceAfter: '',
+        correctAnswer: 'relative clause',
+        promptLabel: 'Type the grammatical term',
+        fullSentence: true,
+        caseInsensitive: true,
+        explanation: '“Who fixed the clock” is a relative clause that tells us which apprentice.',
+    },
+    {
+        id: 'noun-phrases-mastery-copy',
+        type: MasteryQuestionType.TEXT_INPUT,
+        instructions: 'Copy out the longest noun phrase. Leave out the full stop.',
+        question: 'We bought a bag of fresh cherries.',
+        sentenceBefore: '',
+        sentenceAfter: '',
+        correctAnswer: 'a bag of fresh cherries',
+        promptLabel: 'Type the whole noun phrase',
+        fullSentence: true,
+        caseInsensitive: true,
+        explanation: '“A bag of fresh cherries” includes what was in the bag.',
+    },
+    {
+        id: 'noun-phrases-mastery-two-phrases',
+        type: MasteryQuestionType.MULTI_SELECT,
+        instructions: 'Select the two groups of words that are noun phrases.',
+        chunks: [
+            { id: '1', text: 'when the lights dimmed', isCorrect: false },
+            { id: '2', text: 'a row of empty seats', isCorrect: true },
+            { id: '3', text: 'very quietly', isCorrect: false },
+            { id: '4', text: 'the usher with the torch', isCorrect: true },
+        ],
+        explanation: 'The two noun phrases are built around “row” and “usher”.',
+    },
+];
