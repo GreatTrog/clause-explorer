@@ -1,5 +1,4 @@
 export const AppMode = {
-    HOME: 'HOME',
     LEARN: 'LEARN',
     PRACTICE: 'PRACTICE',
     MASTERY: 'MASTERY',
@@ -66,6 +65,7 @@ export const ClauseType = {
     APOSTROPHE_POSSESSION: 'APOSTROPHE_POSSESSION',
     CLAUSE_BOUNDARIES: 'CLAUSE_BOUNDARIES',
     COMMAS: 'COMMAS',
+    PARENTHESIS: 'PARENTHESIS',
 } as const;
 
 export type ClauseType = typeof ClauseType[keyof typeof ClauseType];
@@ -176,6 +176,7 @@ export const getClauseDisplayName = (type: string): string => {
         case 'APOSTROPHE_POSSESSION': return 'Apostrophes for Possession';
         case 'CLAUSE_BOUNDARIES': return 'Semicolons, Colons and Dashes';
         case 'COMMAS': return 'Commas';
+        case ClauseType.PARENTHESIS: return 'Parenthesis';
 
         default: return type.replace(/_/g, ' ');
     }

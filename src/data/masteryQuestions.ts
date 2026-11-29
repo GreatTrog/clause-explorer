@@ -1,4 +1,5 @@
 import { ClauseType, TenseType, VoiceType, WordClassType } from '../types';
+import type { SentenceFunction } from '../types';
 
 export const MasteryQuestionType = {
     SELECT: 'SELECT',
@@ -131,7 +132,7 @@ export interface TableQuestion {
 export type MasteryQuestion = (
     SelectQuestion | DragDropQuestion | CompleteQuestion | TableQuestion | TextInputQuestion |
     PunctuationEditQuestion | ContractionEditQuestion | MultiSelectQuestion | WrittenResponseQuestion | WordBankQuestion
-) & { explanation?: string };
+) & { explanation?: string; skills?: readonly (ClauseType | TenseType | VoiceType | WordClassType | SentenceFunction)[] };
 
 export const MASTERY_QUESTIONS: MasteryQuestion[] = [
     // --- DRAG AND DROP (Sorting) ---
@@ -241,6 +242,7 @@ export const MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'm-comp-1',
+        skills: [ClauseType.RELATIVE],
         instructions: 'Choose the correct Relative Clause.',
         sentenceBefore: 'The superhero, ',
         sentenceAfter: ', saved the city.',
@@ -253,6 +255,7 @@ export const MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'm-comp-2',
+        skills: [ClauseType.SUBORDINATE],
         instructions: 'Choose the correct Subordinate Clause.',
         sentenceBefore: 'We stayed dry ',
         sentenceAfter: '.',
@@ -265,6 +268,7 @@ export const MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'm-comp-3',
+        skills: [ClauseType.MAIN],
         instructions: 'Choose the correct Main Clause.',
         sentenceBefore: 'If you work hard, ',
         sentenceAfter: '.',
@@ -277,6 +281,7 @@ export const MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'm-comp-4',
+        skills: [ClauseType.CONJUNCTION],
         instructions: 'Choose the correct Conjunction.',
         sentenceBefore: 'I was happy ',
         sentenceAfter: ' I won the prize.',
@@ -289,6 +294,7 @@ export const MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'm-comp-5',
+        skills: [ClauseType.PRONOUN],
         instructions: 'Choose the correct Relative Pronoun.',
         sentenceBefore: 'The book ',
         sentenceAfter: ' I read was good.',

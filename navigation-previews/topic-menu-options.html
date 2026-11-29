@@ -1,0 +1,303 @@
+<div id="grammar-topic-options" class="viz-carousel" aria-label="Grammar Explorer topic menu designs">
+  <section class="ge-stage" data-variant="Topic index" aria-label="Topic index design"><div class="ge-app"></div></section>
+  <section class="ge-stage" data-variant="Category and topic panels" aria-label="Category and topic panels design" hidden><div class="ge-app"></div></section>
+  <section class="ge-stage" data-variant="Expandable list" aria-label="Expandable list design" hidden><div class="ge-app"></div></section>
+</div>
+
+<style>
+  #grammar-topic-options .ge-stage {
+    color-scheme: light dark;
+    min-block-size: 990px;
+  }
+  #grammar-topic-options .ge-app {
+    --ge-ink: light-dark(#1f2937, #edf1fb);
+    --ge-secondary: light-dark(#4b5563, #b9c5da);
+    --ge-accent: light-dark(#4338ca, #c1bdff);
+    --ge-accent-ink: light-dark(#fff, #211967);
+    --ge-surface: light-dark(#fff, #202536);
+    --ge-canvas: light-dark(#f3f4f6, #161a28);
+    --ge-wash: light-dark(#eeedff, #312e57);
+    --ge-line: light-dark(#dce1eb, #444d64);
+    --ge-label: 1rem;
+    container: ge-app / inline-size;
+    background: var(--ge-canvas);
+    color: var(--ge-ink);
+    border: 1px solid var(--ge-line);
+    border-radius: 16px;
+    font: 400 1rem/1.35 Inter, system-ui, sans-serif;
+  }
+  #grammar-topic-options .ge-app.ge-large { --ge-label: 1.15rem; }
+  #grammar-topic-options .ge-app * { box-sizing: border-box; }
+  #grammar-topic-options .ge-app [hidden], #grammar-topic-options .ge-stage[hidden] { display: none !important; }
+  #grammar-topic-options .ge-app button {
+    min-block-size: 46px;
+    padding: 8px 12px;
+    color: inherit;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font: 600 var(--ge-label)/1.25 Inter, system-ui, sans-serif;
+    overflow-wrap: anywhere;
+  }
+  #grammar-topic-options .ge-app button:hover, #grammar-topic-options .ge-app summary:hover { background: var(--ge-wash); }
+  #grammar-topic-options .ge-app button:focus-visible, #grammar-topic-options .ge-app summary:focus-visible {
+    outline: 2px solid var(--ge-accent);
+    outline-offset: 2px;
+  }
+  #grammar-topic-options .ge-app button[aria-pressed="true"] {
+    color: var(--ge-accent-ink);
+    background: var(--ge-accent);
+  }
+  #grammar-topic-options .ge-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 18px;
+    padding: 12px clamp(12px, 3cqi, 28px);
+    background: var(--ge-surface);
+    border-block-end: 1px solid var(--ge-line);
+    border-radius: 15px 15px 0 0;
+  }
+  #grammar-topic-options .ge-brand { color: var(--ge-accent); font-weight: 750; font-size: 1.17rem; }
+  #grammar-topic-options .ge-modes { display: flex; flex-wrap: wrap; gap: 4px; }
+  #grammar-topic-options .ge-modes [data-mode="Test Me"] { color: var(--ge-accent); border-color: var(--ge-line); }
+  #grammar-topic-options .ge-modes [data-mode="Test Me"][aria-pressed="true"] { color: var(--ge-accent-ink); border-color: transparent; }
+  #grammar-topic-options .ge-main { padding: clamp(12px, 3cqi, 28px); }
+  #grammar-topic-options .ge-app h2 { margin: 0 0 16px; font: 750 clamp(1.45rem, 4cqi, 2rem)/1.15 Inter, system-ui, sans-serif; }
+  #grammar-topic-options .ge-app h3 { margin: 0; font: 750 calc(var(--ge-label) * 1.1)/1.25 Inter, system-ui, sans-serif; }
+  #grammar-topic-options .ge-app p { margin: 0; }
+  #grammar-topic-options .ge-index { columns: 3; column-gap: 16px; }
+  #grammar-topic-options .ge-group {
+    break-inside: avoid;
+    margin: 0 0 14px;
+  }
+  #grammar-topic-options .ge-group h3 { padding: 10px 12px; color: var(--ge-accent); }
+  #grammar-topic-options .ge-rows { display: grid; gap: 2px; }
+  #grammar-topic-options .ge-rows button {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    text-align: start;
+    background: var(--ge-surface);
+    border-color: var(--ge-line);
+  }
+  #grammar-topic-options .ge-rows button span[aria-hidden] { color: var(--ge-accent); }
+  #grammar-topic-options .ge-index .ge-rows { display: flex; flex-wrap: wrap; gap: 5px; }
+  #grammar-topic-options .ge-index .ge-rows button { flex: 1 1 auto; max-inline-size: 100%; display: block; }
+  #grammar-topic-options .ge-index .ge-rows button span[aria-hidden] { display: none; }
+  #grammar-topic-options .ge-split {
+    display: grid;
+    align-items: start;
+    grid-template-columns: minmax(170px, 1fr) minmax(0, 1.8fr);
+    gap: 16px;
+  }
+  #grammar-topic-options .ge-category-list { display: grid; gap: 4px; }
+  #grammar-topic-options .ge-category-list button { text-align: start; background: var(--ge-surface); border-color: var(--ge-line); }
+  #grammar-topic-options .ge-panel { padding: 14px; border: 1px solid var(--ge-line); border-radius: 12px; background: var(--ge-surface); }
+  #grammar-topic-options .ge-panel h3 { color: var(--ge-accent); margin-block-end: 12px; }
+  #grammar-topic-options .ge-panel .ge-rows { gap: 6px; }
+  #grammar-topic-options .ge-expand { display: grid; gap: 7px; }
+  #grammar-topic-options .ge-expand details { background: var(--ge-surface); border: 1px solid var(--ge-line); border-radius: 10px; }
+  #grammar-topic-options .ge-expand summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    min-block-size: 56px;
+    padding: 9px 14px;
+    gap: 8px;
+    border-radius: 9px;
+    font-size: var(--ge-label);
+    list-style: none;
+  }
+  #grammar-topic-options .ge-expand summary::-webkit-details-marker { display: none; }
+  #grammar-topic-options .ge-expand strong { color: var(--ge-accent); }
+  #grammar-topic-options .ge-expand small { display: block; color: var(--ge-secondary); font-size: .9rem; }
+  #grammar-topic-options .ge-expand details[open] summary { background: var(--ge-wash); }
+  #grammar-topic-options .ge-expand details[open] small { display: none; }
+  #grammar-topic-options .ge-chevron { color: var(--ge-accent); }
+  #grammar-topic-options .ge-expand details[open] .ge-chevron { transform: rotate(90deg); }
+  #grammar-topic-options .ge-expand .ge-rows { padding: 8px; gap: 6px; }
+  #grammar-topic-options .ge-app .ge-return { padding-inline-start: 0; margin-block-end: 12px; color: var(--ge-accent); }
+  #grammar-topic-options .ge-destination p { color: var(--ge-secondary); margin-block-end: 8px; }
+  #grammar-topic-options .ge-lengths { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 8px; }
+  #grammar-topic-options .ge-lengths button { min-inline-size: 46px; background: var(--ge-surface); border-color: var(--ge-line); }
+  @container ge-app (min-width: 620px) {
+    #grammar-topic-options .ge-expand .ge-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container ge-app (max-width: 820px) {
+    #grammar-topic-options .ge-index { columns: 2; }
+  }
+  @container ge-app (max-width: 580px) {
+    #grammar-topic-options .ge-index { columns: 1; }
+    #grammar-topic-options .ge-index .ge-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #grammar-topic-options .ge-index .ge-rows button:only-child { grid-column: 1 / -1; }
+  }
+  @container ge-app (max-width: 510px) {
+    #grammar-topic-options .ge-split { grid-template-columns: minmax(0, 1fr); }
+    #grammar-topic-options .ge-category-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 850px) { #grammar-topic-options .ge-stage { min-block-size: 1180px; } }
+  @media (max-width: 675px) { #grammar-topic-options .ge-stage { min-block-size: 1370px; } }
+  @media (max-width: 600px) { #grammar-topic-options .ge-stage { min-block-size: 1730px; } }
+  @media (max-width: 400px) { #grammar-topic-options .ge-stage { min-block-size: 1870px; } }
+</style>
+
+<script>
+(() => {
+  const root = document.getElementById('grammar-topic-options');
+  const modes = ['Learn', 'Practice', 'Mastery', 'Test Me'];
+  const groups = [
+    { name: 'Punctuation', topics: ['Direct Speech', 'Apostrophes for Omission', 'Apostrophes for Possession', 'Clause Boundaries', 'Commas'] },
+    { name: 'Phrases, Clauses and Conjunctions', topics: ['Clauses and Subordinating Conjunctions', 'Co-ordinating Conjunctions', 'Noun Phrases'],
+      practice: ['Main Clauses', 'Subordinate Clauses', 'Relative Clauses', 'Subordinating Conjunctions', 'Relative Pronouns', 'Co-ordinating Conjunctions', 'Noun Phrases'] },
+    { name: 'Tenses', topics: ['Explore Tenses'], mastery: ['Tenses Mastery'],
+      practice: ['Simple Past', 'Simple Present', 'Simple Future', 'Past Progressive', 'Present Progressive', 'Past Perfect', 'Present Perfect', 'Modals'] },
+    { name: 'Active & Passive', topics: ['Explore Active and Passive Voice'], mastery: ['Active and Passive Voice Mastery'], practice: ['Active Voice', 'Passive Voice'] },
+    { name: 'Word Classes', topics: ['Nouns', 'Verbs', 'Adjectives', 'Adverbs', 'Pronouns', 'Prepositions', 'Determiners', 'Interjections'], mastery: ['Word Classes Mastery'] },
+    { name: 'Functions of Sentences', topics: ['Statements, Questions, Commands and Exclamations'] },
+    { name: 'Standard English and Formality', topics: ['Standard English', 'Formal and Informal Vocabulary', 'Formal and Informal Structures', 'The Subjunctive Form'] },
+    { name: 'Vocabulary and Language Strategies', topics: ['Synonyms and Antonyms', 'Prefixes', 'Suffixes', 'Word Families'] },
+  ];
+
+  function topicsFor(group, mode) {
+    if (mode === 'Practice' && group.practice) return group.practice;
+    if (mode === 'Mastery' && group.mastery) return group.mastery;
+    return group.topics;
+  }
+
+  root.querySelectorAll('.ge-stage').forEach((stage, variant) => {
+    const app = stage.querySelector('.ge-app');
+    const headingId = `grammar-menu-heading-${variant}`;
+    const destinationId = `grammar-activity-heading-${variant}`;
+    const panelId = `grammar-category-topics-${variant}`;
+    app.setAttribute('aria-label', `${stage.dataset.variant} menu`);
+    app.setAttribute('role', 'region');
+    app.innerHTML = `
+      <header class="ge-head">
+        <span class="ge-brand"><span aria-hidden="true">🦉</span> Grammar Explorer</span>
+        <nav class="ge-modes" aria-label="Activity mode">
+          ${modes.map(mode => `<button type="button" data-mode="${mode}" aria-pressed="${mode === 'Practice'}">${mode}</button>`).join('')}
+        </nav>
+      </header>
+      <div class="ge-main">
+        <div class="ge-menu">
+          <h2 id="${headingId}">Choose a topic</h2>
+          <nav class="ge-topics" aria-labelledby="${headingId}"></nav>
+        </div>
+        <div class="ge-destination" hidden>
+          <button type="button" class="ge-return" aria-describedby="${destinationId}">← All topics</button>
+          <p></p><h2 id="${destinationId}"></h2>
+        </div>
+        <div class="ge-test" hidden>
+          <h2>Mixed-topic test</h2>
+          <div>Number of questions</div>
+          <div class="ge-lengths" role="group" aria-label="Number of questions">
+            ${[10, 20, 30, 40, 50].map(length => `<button type="button" aria-pressed="${length === 10}">${length}</button>`).join('')}
+          </div>
+        </div>
+      </div>`;
+    const modeButtons = app.querySelectorAll('[data-mode]');
+    const menu = app.querySelector('.ge-menu');
+    const topics = app.querySelector('.ge-topics');
+    const destination = app.querySelector('.ge-destination');
+    const returnButton = destination.querySelector('button');
+    const destinationHeading = destination.querySelector('h2');
+    const test = app.querySelector('.ge-test');
+    let mode = 'Practice';
+    let selectedGroup = 0;
+    let origin;
+
+    function topicRows(groupIndex) {
+      return `<div class="ge-rows">${topicsFor(groups[groupIndex], mode).map((label, index) =>
+        `<button type="button" data-group="${groupIndex}" data-topic="${index}">${label}<span aria-hidden="true">›</span></button>`
+      ).join('')}</div>`;
+    }
+
+    function renderTopics() {
+      if (variant === 0) {
+        topics.className = 'ge-topics ge-index';
+        topics.innerHTML = groups.map((group, index) => `<section class="ge-group"><h3>${group.name}</h3>${topicRows(index)}</section>`).join('');
+      } else if (variant === 1) {
+        topics.className = 'ge-topics ge-split';
+        topics.innerHTML = `
+          <div class="ge-category-list" role="group" aria-label="Categories">
+            ${groups.map((group, index) => `<button type="button" data-category="${index}" aria-controls="${panelId}" aria-pressed="${index === selectedGroup}">${group.name}</button>`).join('')}
+          </div>
+          <section class="ge-panel" id="${panelId}" aria-live="polite"></section>`;
+        renderPanel();
+      } else {
+        const wasRendered = topics.classList.contains('ge-expand');
+        const expanded = wasRendered
+          ? [...topics.querySelectorAll('details[open]')].map(item => Number(item.dataset.details))
+          : [0];
+        topics.className = 'ge-topics ge-expand';
+        topics.innerHTML = groups.map((group, index) => `
+          <details name="grammar-category-${variant}" data-details="${index}" ${expanded.includes(index) ? 'open' : ''}>
+            <summary>
+              <span><strong>${group.name}</strong><small>${topicsFor(group, mode).slice(0, 2).join(' · ')}</small></span>
+              <span class="ge-chevron" aria-hidden="true">›</span>
+            </summary>
+            ${topicRows(index)}
+          </details>`).join('');
+      }
+    }
+
+    function renderPanel() {
+      topics.querySelector('.ge-panel').innerHTML = `<h3>${groups[selectedGroup].name}</h3>${topicRows(selectedGroup)}`;
+    }
+
+    topics.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      if (button.hasAttribute('data-category')) {
+        selectedGroup = Number(button.dataset.category);
+        topics.querySelectorAll('[data-category]').forEach(item => {
+          item.setAttribute('aria-pressed', String(item === button));
+        });
+        renderPanel();
+        return;
+      }
+      const group = groups[Number(button.dataset.group)];
+      const label = topicsFor(group, mode)[Number(button.dataset.topic)];
+      origin = button;
+      menu.hidden = true;
+      destination.querySelector('p').textContent = `${mode} / ${group.name}`;
+      destinationHeading.textContent = label;
+      destination.hidden = false;
+      returnButton.focus();
+    });
+
+    returnButton.addEventListener('click', () => {
+      destination.hidden = true;
+      menu.hidden = false;
+      origin.focus();
+    });
+
+    modeButtons.forEach(button => button.addEventListener('click', () => {
+      if (mode !== button.dataset.mode) {
+        mode = button.dataset.mode;
+        modeButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+        if (mode !== 'Test Me') renderTopics();
+      }
+      destination.hidden = true;
+      menu.hidden = mode === 'Test Me';
+      test.hidden = mode !== 'Test Me';
+    }));
+
+    const lengthButtons = test.querySelectorAll('button');
+    lengthButtons.forEach(button => button.addEventListener('click', () => {
+      lengthButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    }));
+
+    renderTopics();
+
+    if (globalThis.Tweak) {
+      const design = { largeLabels: false };
+      const control = new Tweak({ container: app, onChange: () => app.classList.toggle('ge-large', design.largeLabels) });
+      control.addToggle(design, 'largeLabels', { label: 'Larger labels' });
+    }
+  });
+})();
+</script>

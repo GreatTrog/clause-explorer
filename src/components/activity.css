@@ -1,0 +1,62 @@
+.activity-content {
+    max-width: 800px;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1rem, 3vw, 2rem);
+    min-width: 0;
+}
+
+.activity-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
+}
+
+.activity-header h1 {
+    flex: 1 1 8rem;
+    margin: 0;
+    font-size: clamp(1.25rem, 2.6vw, 1.65rem);
+}
+
+.activity-header h1:focus {
+    outline: none;
+}
+
+.activity-counter {
+    margin: 0;
+    font-weight: 600;
+    color: var(--color-text-muted);
+}
+
+.activity-back,
+.activity-secondary {
+    min-height: 3rem;
+    padding: .5rem .85rem;
+    border: 1px solid #d6dbea;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-primary);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.activity-back:hover,
+.activity-secondary:hover {
+    background: #eeedff;
+}
+
+.activity-result {
+    text-align: center;
+    margin-top: clamp(1rem, 6vw, 4rem);
+}
+
+.activity-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}

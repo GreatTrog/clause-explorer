@@ -64,6 +64,7 @@ export const VOICE_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'vm-comp-1',
+        skills: [VoiceType.PASSIVE],
         instructions: 'Complete the passive sentence (Past Tense).',
         sentenceBefore: 'The window ',
         sentenceAfter: ' by the storm.',
@@ -76,6 +77,7 @@ export const VOICE_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'vm-comp-2',
+        skills: [VoiceType.PASSIVE],
         instructions: 'Complete with the correct helper verb.',
         sentenceBefore: 'The emails ',
         sentenceAfter: ' sent yesterday.',
@@ -146,6 +148,7 @@ export const VOICE_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'vm-comp-3',
+        skills: [VoiceType.PASSIVE],
         instructions: 'Who performed the action?',
         sentenceBefore: 'The picture was painted by ',
         sentenceAfter: '.',
@@ -178,6 +181,7 @@ export const VOICE_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'vm-comp-4',
+        skills: [VoiceType.ACTIVE, VoiceType.PASSIVE],
         instructions: 'What is the main difference?',
         sentenceBefore: '1. Toby broke the glass.\n2. The glass was broken.\n\n',
         sentenceAfter: '',
@@ -192,6 +196,7 @@ export const VOICE_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'vm-comp-5',
+        skills: [VoiceType.PASSIVE],
         instructions: 'Change to Passive Voice.',
         sentenceBefore: 'Active: The teacher opened the window.\n\nPassive: The window ',
         sentenceAfter: ' by the teacher.',
@@ -206,6 +211,7 @@ export const VOICE_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'vm-comp-6',
+        skills: [VoiceType.PASSIVE],
         instructions: 'Why use the Passive voice here?',
         sentenceBefore: '"The experiment was completed successfully."\nWe use passive here because: ',
         sentenceAfter: '',
@@ -220,6 +226,7 @@ export const VOICE_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'vm-comp-7',
+        skills: [VoiceType.PASSIVE],
         instructions: 'Complete the Passive sentence.',
         sentenceBefore: 'Active: The dog chased the cat.\n\nPassive: The cat ',
         sentenceAfter: ' by the dog.',
@@ -234,6 +241,7 @@ export const VOICE_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'vm-comp-8',
+        skills: [VoiceType.PASSIVE],
         instructions: 'Change to Passive (no agent).',
         sentenceBefore: 'Active: Someone stole my bike.\n\nPassive: My bike ',
         sentenceAfter: '!',
@@ -248,6 +256,7 @@ export const VOICE_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'vm-comp-9',
+        skills: [VoiceType.PASSIVE],
         instructions: 'Complete with correct Passive form.',
         sentenceBefore: 'Active: They are fixing the road.\n\nPassive: The road ',
         sentenceAfter: '.',
@@ -262,6 +271,7 @@ export const VOICE_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'vm-comp-10',
+        skills: [VoiceType.PASSIVE],
         instructions: 'Rephrase in Passive Voice.',
         sentenceBefore: 'Active: The storm damaged the roof.\n\nPassive: The roof ',
         sentenceAfter: ' by the storm.',
@@ -276,6 +286,7 @@ export const VOICE_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'vm-comp-11',
+        skills: [VoiceType.PASSIVE],
         instructions: 'What is the focus?',
         sentenceBefore: 'In "The movie was watched by millions", the focus is on: ',
         sentenceAfter: '',
@@ -290,6 +301,7 @@ export const VOICE_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'vm-comp-12',
+        skills: [VoiceType.PASSIVE],
         instructions: 'Convert to Passive (Future).',
         sentenceBefore: 'Active: She will finish the project.\n\nPassive: The project ',
         sentenceAfter: ' by her.',

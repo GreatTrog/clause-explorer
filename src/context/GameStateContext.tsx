@@ -16,6 +16,7 @@ const INITIAL_PROGRESS: UserProgress = {
         [ClauseType.APOSTROPHE_POSSESSION]: 0,
         [ClauseType.CLAUSE_BOUNDARIES]: 0,
         [ClauseType.COMMAS]: 0,
+        [ClauseType.PARENTHESIS]: 0,
     },
     tenseScores: {
         [TenseType.SIMPLE_PAST]: 0,
@@ -46,6 +47,7 @@ const INITIAL_PROGRESS: UserProgress = {
         ['APOSTROPHE_OMISSION']: 0,
         ['APOSTROPHE_POSSESSION']: 0,
         [ClauseType.COMMAS]: 0,
+        [ClauseType.PARENTHESIS]: 0,
     },
     masteryScore: 0,
     sentenceFunctionsScore: 0,

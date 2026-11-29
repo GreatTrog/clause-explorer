@@ -37,6 +37,7 @@ export const TENSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'tm-comp-1',
+        skills: [TenseType.PRESENT_PERFECT],
         instructions: 'Complete with the correct helper verb.',
         sentenceBefore: 'I ',
         sentenceAfter: ' never seen such a thing before today.',
@@ -49,6 +50,7 @@ export const TENSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'tm-comp-2',
+        skills: [TenseType.PAST_PERFECT],
         instructions: 'Choose the Past Perfect form.',
         sentenceBefore: 'She realized she ',
         sentenceAfter: ' her keys.',
@@ -115,6 +117,7 @@ export const TENSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'tm-comp-3',
+        skills: [TenseType.SIMPLE_PAST],
         instructions: 'Choose the correct Simple Past form.',
         sentenceBefore: 'Yesterday, we ',
         sentenceAfter: ' a great movie.',
@@ -144,6 +147,7 @@ export const TENSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.TEXT_INPUT,
         id: 'tm-txt-1',
+        skills: [TenseType.SIMPLE_PAST],
         instructions: 'Type the Simple Past Tense.',
         sentenceBefore: 'Last night I ',
         sentenceAfter: ' (sleep) for ten hours.',
@@ -153,6 +157,7 @@ export const TENSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.TEXT_INPUT,
         id: 'tm-txt-2',
+        skills: [TenseType.PRESENT_PROGRESSIVE],
         instructions: 'Type the Present Progressive (ing).',
         sentenceBefore: 'Look! It ',
         sentenceAfter: ' (snow) outside.',
@@ -171,6 +176,7 @@ export const TENSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.TEXT_INPUT,
         id: 'tm-txt-4',
+        skills: [TenseType.SIMPLE_FUTURE],
         instructions: 'Type the Simple Future.',
         sentenceBefore: 'Tomorrow I ',
         sentenceAfter: ' (go) to the park.',
@@ -180,6 +186,7 @@ export const TENSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.TEXT_INPUT,
         id: 'tm-txt-5',
+        skills: [TenseType.SIMPLE_PAST],
         instructions: 'Type the Past Tense (Irregular).',
         sentenceBefore: 'He ',
         sentenceAfter: ' (teach) us math last year.',
@@ -189,6 +196,7 @@ export const TENSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.TEXT_INPUT,
         id: 'tm-txt-6',
+        skills: [TenseType.SIMPLE_PRESENT],
         instructions: 'Type the Present Tense (3rd Person).',
         sentenceBefore: 'She always ',
         sentenceAfter: ' (watch) TV after school.',
@@ -198,6 +206,7 @@ export const TENSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.TEXT_INPUT,
         id: 'tm-txt-7',
+        skills: [TenseType.PAST_PROGRESSIVE],
         instructions: 'Type the Past Progressive.',
         sentenceBefore: 'We ',
         sentenceAfter: ' (play) when it started to rain.',
@@ -207,6 +216,7 @@ export const TENSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.TEXT_INPUT,
         id: 'tm-txt-8',
+        skills: [TenseType.MODAL],
         instructions: 'Type the correct Modal.',
         sentenceBefore: 'You ',
         sentenceAfter: ' look left and right before crossing.',
@@ -216,6 +226,7 @@ export const TENSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.TEXT_INPUT,
         id: 'tm-txt-9',
+        skills: [TenseType.PRESENT_PERFECT],
         instructions: 'Type the Present Perfect.',
         sentenceBefore: 'He ',
         sentenceAfter: ' (eat) all the cake.',
@@ -225,6 +236,7 @@ export const TENSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.TEXT_INPUT,
         id: 'tm-txt-10',
+        skills: [TenseType.SIMPLE_PAST],
         instructions: 'Type the Past Tense.',
         sentenceBefore: 'The bird ',
         sentenceAfter: ' (fly) away.',

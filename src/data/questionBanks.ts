@@ -9,10 +9,12 @@ import { COORDINATING_CONJUNCTIONS_MASTERY_QUESTIONS } from './coordinatingConju
 import { COORDINATING_CONJUNCTIONS_PRACTICE_QUESTIONS } from './coordinatingConjunctionsPractice';
 import { FORMALITY_MASTERY_QUESTIONS } from './formalityMastery';
 import { FORMALITY_PRACTICE_QUESTIONS } from './formalityPractice';
-import { MASTERY_QUESTIONS } from './masteryQuestions';
+import { MASTERY_QUESTIONS, MasteryQuestionType } from './masteryQuestions';
 import type { MasteryQuestion } from './masteryQuestions';
 import { NOUN_PHRASES_MASTERY_QUESTIONS } from './nounPhrasesMastery';
 import { NOUN_PHRASES_PRACTICE_QUESTIONS } from './nounPhrasesPractice';
+import { PARENTHESIS_MASTERY_QUESTIONS } from './parenthesisMastery';
+import { PARENTHESIS_PRACTICE_QUESTIONS } from './parenthesisPractice';
 import { PRACTICE_QUESTIONS } from './practiceQuestions';
 import type { PracticeQuestionContent } from './practiceQuestions';
 import { PUNCTUATION_MASTERY_QUESTIONS } from './punctuationMastery';
@@ -21,6 +23,7 @@ import { SENTENCE_FUNCTIONS_MASTERY_QUESTIONS } from './sentenceFunctionsMastery
 import { SENTENCE_FUNCTIONS_PRACTICE_QUESTIONS } from './sentenceFunctionsPractice';
 import { TENSES_MASTERY_QUESTIONS } from './tensesMastery';
 import { TENSES_PRACTICE_QUESTIONS } from './tensesPractice';
+import type { Topic } from './topics';
 import { VOCABULARY_MASTERY_QUESTIONS } from './vocabularyMastery';
 import { VOCABULARY_PRACTICE_QUESTIONS } from './vocabularyPractice';
 import { VOICE_MASTERY_QUESTIONS } from './voiceMastery';
@@ -41,6 +44,7 @@ export const PRACTICE_BANKS = {
     [ClauseType.APOSTROPHE_POSSESSION]: APOSTROPHE_PRACTICE_QUESTIONS.filter(question => question.type === ClauseType.APOSTROPHE_POSSESSION),
     [ClauseType.CLAUSE_BOUNDARIES]: CLAUSE_BOUNDARY_PRACTICE_QUESTIONS,
     [ClauseType.COMMAS]: COMMA_PRACTICE_QUESTIONS,
+    [ClauseType.PARENTHESIS]: PARENTHESIS_PRACTICE_QUESTIONS,
     ...FORMALITY_PRACTICE_QUESTIONS,
     ...VOCABULARY_PRACTICE_QUESTIONS,
 } satisfies Partial<Record<GrammarModule | ClauseType, PracticeQuestionContent[]>>;
@@ -58,22 +62,32 @@ export const MASTERY_BANKS: Partial<Record<GrammarModule | ClauseType, MasteryQu
     [ClauseType.APOSTROPHE_POSSESSION]: APOSTROPHE_POSSESSION_MASTERY_QUESTIONS,
     [ClauseType.CLAUSE_BOUNDARIES]: CLAUSE_BOUNDARY_MASTERY_QUESTIONS,
     [ClauseType.COMMAS]: COMMA_MASTERY_QUESTIONS,
+    [ClauseType.PARENTHESIS]: PARENTHESIS_MASTERY_QUESTIONS,
     ...FORMALITY_MASTERY_QUESTIONS,
     ...VOCABULARY_MASTERY_QUESTIONS,
 };
 
-const FILTERED_PRACTICE_MODULES: readonly GrammarModule[] = [
-    GrammarModule.CLAUSES,
-    GrammarModule.TENSES,
-    GrammarModule.VOICE,
-    GrammarModule.WORD_CLASSES,
-];
-
-export function getDirectPracticeBank(module: GrammarModule): PracticeQuestionContent[] | undefined {
-    return FILTERED_PRACTICE_MODULES.includes(module) ? undefined : getPracticeBank(module);
+export function getPracticeQuestions(topic: Topic): PracticeQuestionContent[] {
+    const banks: Partial<Record<GrammarModule | ClauseType, PracticeQuestionContent[]>> = PRACTICE_BANKS;
+    if (topic.module === GrammarModule.PUNCTUATION) return banks[topic.skill] ?? [];
+    const questions = banks[topic.module] ?? [];
+    const { skill } = topic;
+    return skill ? questions.filter(question => 'type' in question && question.type === skill) : questions;
 }
 
-export function getPracticeBank(topic: GrammarModule | ClauseType): PracticeQuestionContent[] | undefined {
-    const banks: Partial<Record<GrammarModule | ClauseType, PracticeQuestionContent[]>> = PRACTICE_BANKS;
-    return banks[topic];
+export function getMasteryQuestions(topic: Topic): MasteryQuestion[] {
+    if (topic.module === GrammarModule.PUNCTUATION) return MASTERY_BANKS[topic.skill] ?? [];
+    const questions = MASTERY_BANKS[topic.module] ?? [];
+    const { skill } = topic;
+    if (!skill) return questions;
+
+    return questions.filter(question => {
+        if (question.skills) return question.skills.includes(skill);
+        switch (question.type) {
+            case MasteryQuestionType.SELECT: return question.clauseType === skill;
+            case MasteryQuestionType.DRAG_DROP: return question.items.some(item => item.category === skill);
+            case MasteryQuestionType.TABLE: return question.rows.some(row => row.correctType === skill);
+            default: return false;
+        }
+    });
 }

@@ -91,7 +91,7 @@ export function TestMeContainer({ onHome }: { onHome: () => void }) {
                     setAnswers([]);
                     setQuestions(null);
                 }}>Take Another Test</button>
-                <button className="btn-secondary" onClick={onHome}>Back to Home</button>
+                <button className="btn-secondary" onClick={onHome}>Main Menu</button>
             </div>
         </section>
     );

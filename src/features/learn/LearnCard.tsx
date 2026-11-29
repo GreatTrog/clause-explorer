@@ -5,9 +5,10 @@ import { MarkdownText } from '../../components/MarkdownText';
 
 interface LearnCardProps {
   page: LearnPage;
+  onPractice: () => void;
 }
 
-export const LearnCard: React.FC<LearnCardProps> = ({ page }) => {
+export const LearnCard: React.FC<LearnCardProps> = ({ page, onPractice }) => {
   // Helper to highlight the specific text within the sentence
   const renderExample = () => {
     const highlights = Array.isArray(page.highlightedText)
@@ -81,14 +82,17 @@ export const LearnCard: React.FC<LearnCardProps> = ({ page }) => {
         </div>
       </div>
 
+      <div className="activity-actions">
+        <button type="button" className="btn-primary" onClick={onPractice}>Practice</button>
+      </div>
+
       <style>{`
         .learn-card {
           background: white;
           border-radius: var(--radius-lg);
           box-shadow: var(--shadow-lg);
-          padding: 2.5rem;
-          max-width: 800px;
-          margin: 0 auto;
+          padding: clamp(1rem, 4vw, 2.5rem);
+          overflow-wrap: anywhere;
           animation: slideIn 0.3s ease-out;
         }
 
@@ -124,7 +128,7 @@ export const LearnCard: React.FC<LearnCardProps> = ({ page }) => {
 
 
         .card-header h2 {
-          font-size: 2.5rem;
+          font-size: clamp(1.7rem, 4vw, 2.5rem);
           color: var(--color-primary);
           margin: 0.5rem 0 0;
         }
@@ -149,6 +153,12 @@ export const LearnCard: React.FC<LearnCardProps> = ({ page }) => {
 
         .mascot-avatar {
           font-size: 4rem;
+        }
+
+        @media (max-width: 480px) {
+          .mascot-section { display: block; padding: 1rem; }
+          .mascot-avatar { font-size: 2rem; margin-bottom: .5rem; }
+          .example-box { padding: .85rem; }
         }
 
         .speech-bubble {

@@ -51,6 +51,7 @@ export const SENTENCE_FUNCTIONS_MASTERY_QUESTIONS: MasteryQuestion[] = [
     },
     {
         id: 'sentence-functions-mastery-direct-questions',
+        skills: [QUESTION],
         type: MasteryQuestionType.MULTI_SELECT,
         instructions: 'Tick the two sentences that must end with a question mark.',
         chunks: [
@@ -64,6 +65,7 @@ export const SENTENCE_FUNCTIONS_MASTERY_QUESTIONS: MasteryQuestion[] = [
     },
     {
         id: 'sentence-functions-mastery-two-commands',
+        skills: [COMMAND],
         type: MasteryQuestionType.MULTI_SELECT,
         instructions: 'Tick the two sentences that are commands.',
         chunks: [
@@ -77,6 +79,7 @@ export const SENTENCE_FUNCTIONS_MASTERY_QUESTIONS: MasteryQuestion[] = [
     },
     {
         id: 'sentence-functions-mastery-speech-marks',
+        skills: [QUESTION],
         type: MasteryQuestionType.MULTI_SELECT,
         instructions: 'Tick the two sentences that use a question mark correctly.',
         chunks: [
@@ -108,6 +111,7 @@ export const SENTENCE_FUNCTIONS_MASTERY_QUESTIONS: MasteryQuestion[] = [
     },
     {
         id: 'sentence-functions-mastery-full-stops-and-questions',
+        skills: [STATEMENT, QUESTION],
         type: MasteryQuestionType.PUNCTUATION_EDIT,
         instructions: 'Add a full stop or question mark to the end of each line.',
         originalText: 'Does the ferry run on Sundays\nThe first crossing leaves at nine\nWhere can we buy our tickets',
@@ -116,6 +120,7 @@ export const SENTENCE_FUNCTIONS_MASTERY_QUESTIONS: MasteryQuestion[] = [
     },
     {
         id: 'sentence-functions-mastery-add-exclamation-mark',
+        skills: [EXCLAMATION],
         type: MasteryQuestionType.PUNCTUATION_EDIT,
         instructions: 'Add the best end mark for this exclamation.',
         originalText: 'What a clever hiding place that was',
@@ -124,6 +129,7 @@ export const SENTENCE_FUNCTIONS_MASTERY_QUESTIONS: MasteryQuestion[] = [
     },
     {
         id: 'sentence-functions-mastery-rewrite-question',
+        skills: [QUESTION],
         type: MasteryQuestionType.TEXT_INPUT,
         instructions: 'Rewrite the statement as a question. Use only the given words and add the correct end punctuation.',
         question: 'The runners have crossed the bridge.',
@@ -136,6 +142,7 @@ export const SENTENCE_FUNCTIONS_MASTERY_QUESTIONS: MasteryQuestion[] = [
     },
     {
         id: 'sentence-functions-mastery-rewrite-statement',
+        skills: [STATEMENT],
         type: MasteryQuestionType.TEXT_INPUT,
         instructions: 'Rewrite the question as a statement. Use only the given words and add the correct end punctuation.',
         question: 'Will the greenhouse open tomorrow?',
@@ -148,6 +155,7 @@ export const SENTENCE_FUNCTIONS_MASTERY_QUESTIONS: MasteryQuestion[] = [
     },
     {
         id: 'sentence-functions-mastery-write-question',
+        skills: [QUESTION],
         type: MasteryQuestionType.WRITTEN_RESPONSE,
         instructions: 'Write the question Imani could ask the librarian. Use the correct end punctuation.',
         question: 'Imani wants to find out how many books she can borrow.',
@@ -159,6 +167,7 @@ export const SENTENCE_FUNCTIONS_MASTERY_QUESTIONS: MasteryQuestion[] = [
     },
     {
         id: 'sentence-functions-mastery-write-matching-question',
+        skills: [QUESTION],
         type: MasteryQuestionType.WRITTEN_RESPONSE,
         instructions: 'Write a question that fits this answer. Begin with “Where”.',
         question: 'We left the seedlings by the classroom window.',
@@ -170,6 +179,7 @@ export const SENTENCE_FUNCTIONS_MASTERY_QUESTIONS: MasteryQuestion[] = [
     },
     {
         id: 'sentence-functions-mastery-write-command',
+        skills: [COMMAND],
         type: MasteryQuestionType.WRITTEN_RESPONSE,
         instructions: 'Write a command for the first line of the instructions. Remember the end punctuation.',
         question: 'You are writing instructions for planting a sunflower seed in a pot.',

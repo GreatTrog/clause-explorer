@@ -50,6 +50,7 @@ export const WORD_CLASSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.TABLE,
         id: 'wc-m-tab-1',
+        skills: [WordClassType.NOUN],
         instructions: 'Classify as Concrete or Abstract Noun.',
         columns: ['Concrete (Tangible)', 'Abstract (Idea)'],
         rows: [
@@ -62,6 +63,7 @@ export const WORD_CLASSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.TABLE,
         id: 'wc-m-tab-2',
+        skills: [WordClassType.ADVERB],
         instructions: 'Classify the Adverb Type.',
         columns: ['Time (When)', 'Place (Where)'],
         rows: [
@@ -166,6 +168,7 @@ export const WORD_CLASSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'wc-m-comp-1',
+        skills: [WordClassType.NOUN],
         instructions: 'What is a Noun?',
         sentenceBefore: 'A Noun is a ',
         sentenceAfter: ' word.',
@@ -178,6 +181,7 @@ export const WORD_CLASSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'wc-m-comp-2',
+        skills: [WordClassType.DETERMINER, WordClassType.PRONOUN],
         instructions: 'Whose book is this?',
         sentenceBefore: 'This is ',
         sentenceAfter: ' book.',
@@ -190,6 +194,7 @@ export const WORD_CLASSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'wc-m-comp-3',
+        skills: [WordClassType.ADJECTIVE],
         instructions: 'Choose the Adjective.',
         sentenceBefore: 'The ',
         sentenceAfter: ' dog barked.',
@@ -202,6 +207,7 @@ export const WORD_CLASSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'wc-m-comp-4',
+        skills: [WordClassType.ADVERB],
         instructions: 'Choose the Adverb.',
         sentenceBefore: 'He ran ',
         sentenceAfter: '.',
@@ -214,6 +220,7 @@ export const WORD_CLASSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'wc-m-comp-5',
+        skills: [WordClassType.NOUN],
         instructions: 'Select the Proper Noun.',
         sentenceBefore: 'We went to ',
         sentenceAfter: '.',
@@ -226,6 +233,7 @@ export const WORD_CLASSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'wc-m-comp-6',
+        skills: [WordClassType.VERB],
         instructions: 'What type of verb is "believe"?',
         sentenceBefore: '"Believe" is a ',
         sentenceAfter: ' action.',
@@ -238,6 +246,7 @@ export const WORD_CLASSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'wc-m-comp-7',
+        skills: [WordClassType.INTERJECTION],
         instructions: 'Choose the Interjection.',
         sentenceBefore: '"',
         sentenceAfter: '! Look at the view!"',
@@ -250,6 +259,7 @@ export const WORD_CLASSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'wc-m-comp-8',
+        skills: [WordClassType.PREPOSITION],
         instructions: 'Choose the Preposition.',
         sentenceBefore: 'The cat jumped ',
         sentenceAfter: ' the fence.',
@@ -262,6 +272,7 @@ export const WORD_CLASSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'wc-m-comp-9',
+        skills: [WordClassType.DETERMINER],
         instructions: 'Choose the indefinite Article.',
         sentenceBefore: 'I saw ',
         sentenceAfter: ' elephant.',
@@ -275,6 +286,7 @@ export const WORD_CLASSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'wc-m-comp-9-fixed',
+        skills: [WordClassType.DETERMINER],
         instructions: 'Choose the correct form.',
         sentenceBefore: 'I saw ',
         sentenceAfter: ' elephant.',
@@ -288,6 +300,7 @@ export const WORD_CLASSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'wc-m-comp-10',
+        skills: [WordClassType.ADJECTIVE],
         instructions: 'What describes a noun?',
         sentenceBefore: 'A(n) ',
         sentenceAfter: ' describes a noun.',
@@ -300,6 +313,7 @@ export const WORD_CLASSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'wc-m-comp-11',
+        skills: [WordClassType.ADVERB],
         instructions: 'What describes a verb?',
         sentenceBefore: 'A(n) ',
         sentenceAfter: ' describes a verb.',
@@ -312,6 +326,7 @@ export const WORD_CLASSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'wc-m-comp-12',
+        skills: [WordClassType.NOUN],
         instructions: 'Select the Compound Noun.',
         sentenceBefore: 'I bought some ',
         sentenceAfter: '.',
@@ -324,6 +339,7 @@ export const WORD_CLASSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'wc-m-comp-13',
+        skills: [WordClassType.VERB],
         instructions: 'Which is a State of Being verb?',
         sentenceBefore: 'He ',
         sentenceAfter: ' tired.',
@@ -336,6 +352,7 @@ export const WORD_CLASSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'wc-m-comp-14',
+        skills: [WordClassType.DETERMINER, WordClassType.PRONOUN],
         instructions: 'Possessive Determiner vs Pronoun.',
         sentenceBefore: 'That is ',
         sentenceAfter: ' car.',
@@ -348,6 +365,7 @@ export const WORD_CLASSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'wc-m-comp-15',
+        skills: [WordClassType.ADJECTIVE],
         instructions: 'Identify the word class of "Smart".',
         sentenceBefore: '"Smart" is usually an ',
         sentenceAfter: '.',
@@ -360,6 +378,7 @@ export const WORD_CLASSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'wc-m-comp-16',
+        skills: [WordClassType.ADVERB],
         instructions: 'Identify the word class of "Happily".',
         sentenceBefore: '"Happily" is an ',
         sentenceAfter: '.',
@@ -372,6 +391,7 @@ export const WORD_CLASSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
     {
         type: MasteryQuestionType.COMPLETE,
         id: 'wc-m-comp-17',
+        skills: [WordClassType.NOUN],
         instructions: 'Concrete vs Abstract.',
         sentenceBefore: '"Love" is an ',
         sentenceAfter: ' noun.',
