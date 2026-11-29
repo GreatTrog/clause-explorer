@@ -1,7 +1,23 @@
 import React from 'react';
-import { ClauseType, GrammarModule } from '../types';
+import { ClauseType, FormalityStrand, GrammarModule, VocabularyStrand, getClauseDisplayName } from '../types';
 
 const PHRASES_CLAUSES_AND_CONJUNCTIONS_TITLE = 'Phrases, Clauses and Conjunctions';
+const STANDARD_ENGLISH_AND_FORMALITY_TITLE = 'Standard English and Formality';
+const VOCABULARY_TITLE = 'Vocabulary and Language Strategies';
+
+const FORMALITY_STRAND_DETAILS = {
+    [FormalityStrand.STANDARD_ENGLISH]: { icon: '✍️', description: 'Choose verb forms and other words that follow Standard English conventions' },
+    [FormalityStrand.FORMAL_INFORMAL_VOCABULARY]: { icon: '📖', description: 'Choose words that suit the audience and purpose' },
+    [FormalityStrand.FORMAL_INFORMAL_STRUCTURES]: { icon: '💬', description: 'Compare contractions, questions and requests' },
+    [FormalityStrand.SUBJUNCTIVE_FORM]: { icon: '💭', description: 'Use verb forms for wishes, imagined situations and recommendations' },
+};
+
+const VOCABULARY_STRAND_DETAILS = {
+    [VocabularyStrand.SYNONYMS_AND_ANTONYMS]: { icon: '↔️', description: 'Choose words with similar or opposite meanings' },
+    [VocabularyStrand.PREFIXES]: { icon: '⬅️', description: 'Change meaning by adding a word part at the start' },
+    [VocabularyStrand.SUFFIXES]: { icon: '➡️', description: 'Build new words by adding an ending' },
+    [VocabularyStrand.WORD_FAMILIES]: { icon: '🌱', description: 'Use shared roots to work out how words are related' },
+};
 
 interface ModuleSelectorProps {
     onSelect: (module: GrammarModule) => void;
@@ -63,6 +79,18 @@ export const ModuleSelector: React.FC<ModuleSelectorProps> = ({ onSelect }) => {
                 <h3>Functions of Sentences</h3>
                 <p>Statements, questions, commands and exclamations</p>
             </button>
+
+            <button className="module-card formality" onClick={() => onSelect(GrammarModule.STANDARD_ENGLISH_AND_FORMALITY)}>
+                <div className="icon" aria-hidden="true">✉️</div>
+                <h3>{STANDARD_ENGLISH_AND_FORMALITY_TITLE}</h3>
+                <p>Grammar and language choices for different audiences</p>
+            </button>
+
+            <button className="module-card vocabulary" onClick={() => onSelect(GrammarModule.VOCABULARY_AND_LANGUAGE_STRATEGIES)}>
+                <div className="icon" aria-hidden="true">📚</div>
+                <h3>{VOCABULARY_TITLE}</h3>
+                <p>Compare word meanings and use word parts as clues</p>
+            </button>
         </TopicMenu>
     );
 };
@@ -107,6 +135,46 @@ export const PhraseClauseMenu: React.FC<PhraseClauseMenuProps> = ({ onSelect, on
             <h3>Noun Phrases</h3>
             <p>Find nouns and the words that go with them</p>
         </button>
+    </TopicMenu>
+);
+
+interface FormalityMenuProps {
+    onSelect: (strand: FormalityStrand) => void;
+    onBack: () => void;
+}
+
+export const FormalityMenu: React.FC<FormalityMenuProps> = ({ onSelect, onBack }) => (
+    <TopicMenu title={STANDARD_ENGLISH_AND_FORMALITY_TITLE} onBack={onBack}>
+        {Object.values(FormalityStrand).map(strand => {
+            const { icon, description } = FORMALITY_STRAND_DETAILS[strand];
+            return (
+                <button key={strand} className="module-card formality" onClick={() => onSelect(strand)}>
+                    <div className="icon" aria-hidden="true">{icon}</div>
+                    <h3>{getClauseDisplayName(strand)}</h3>
+                    <p>{description}</p>
+                </button>
+            );
+        })}
+    </TopicMenu>
+);
+
+interface VocabularyMenuProps {
+    onSelect: (strand: VocabularyStrand) => void;
+    onBack: () => void;
+}
+
+export const VocabularyMenu: React.FC<VocabularyMenuProps> = ({ onSelect, onBack }) => (
+    <TopicMenu title={VOCABULARY_TITLE} onBack={onBack}>
+        {Object.values(VocabularyStrand).map(strand => {
+            const { icon, description } = VOCABULARY_STRAND_DETAILS[strand];
+            return (
+                <button key={strand} className="module-card vocabulary" onClick={() => onSelect(strand)}>
+                    <div className="icon" aria-hidden="true">{icon}</div>
+                    <h3>{getClauseDisplayName(strand)}</h3>
+                    <p>{description}</p>
+                </button>
+            );
+        })}
     </TopicMenu>
 );
 
@@ -190,6 +258,8 @@ const TopicMenu: React.FC<TopicMenuProps> = ({ title, onBack, children }) => (
             .module-card.sentence-functions:hover { border-bottom: 4px solid #0D9488; }
             .module-card.coordinating-conjunctions:hover { border-bottom: 4px solid #0369A1; }
             .module-card.noun-phrases:hover { border-bottom: 4px solid #9333EA; }
+            .module-card.formality:hover { border-bottom: 4px solid #0F766E; }
+            .module-card.vocabulary:hover { border-bottom: 4px solid #7E22CE; }
         `}</style>
     </div>
 );

@@ -73,15 +73,17 @@ export interface TextInputQuestion {
     caseInsensitive?: boolean;
 }
 
-export interface WordBankQuestion {
+export type WordBankQuestion = {
     type: typeof MasteryQuestionType.WORD_BANK;
     id: string;
     instructions: string;
     question?: string;
     sentenceParts: [string, ...string[]];
-    wordBank: string[];
     answers: string[];
-}
+} & (
+    { wordBank: string[]; gapChoices?: never } |
+    { gapChoices: string[][]; wordBank?: never }
+);
 
 export interface WrittenResponseQuestion {
     type: typeof MasteryQuestionType.WRITTEN_RESPONSE;

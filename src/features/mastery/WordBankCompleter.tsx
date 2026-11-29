@@ -17,7 +17,9 @@ export function WordBankCompleter({ question, onComplete, isAnswered }: WordBank
                 onComplete(question.answers.every((word, index) => word === selections[index]));
             }
         }}>
-            <div className="word-bank-words" role="group" aria-label="Word bank">{question.wordBank.join(' · ')}</div>
+            {question.wordBank && (
+                <div className="word-bank-words" role="group" aria-label="Word bank">{question.wordBank.join(' · ')}</div>
+            )}
             <p className="word-bank-sentence">
                 {question.sentenceParts[0]}
                 {question.sentenceParts.slice(1).map((part, index) => (
@@ -32,8 +34,8 @@ export function WordBankCompleter({ question, onComplete, isAnswered }: WordBank
                             }}
                         >
                             <option value="">Choose</option>
-                            {question.wordBank.map(word => (
-                                <option key={word} value={word} disabled={selections.includes(word) && selections[index] !== word}>
+                            {(question.wordBank ?? question.gapChoices[index]).map(word => (
+                                <option key={word} value={word} disabled={!!question.wordBank && selections.includes(word) && selections[index] !== word}>
                                     {word}
                                 </option>
                             ))}

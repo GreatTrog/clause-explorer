@@ -7,6 +7,24 @@ export const AppMode = {
 
 export type AppMode = typeof AppMode[keyof typeof AppMode];
 
+export const FormalityStrand = {
+    STANDARD_ENGLISH: 'STANDARD_ENGLISH',
+    FORMAL_INFORMAL_VOCABULARY: 'FORMAL_INFORMAL_VOCABULARY',
+    FORMAL_INFORMAL_STRUCTURES: 'FORMAL_INFORMAL_STRUCTURES',
+    SUBJUNCTIVE_FORM: 'SUBJUNCTIVE_FORM',
+} as const;
+
+export type FormalityStrand = typeof FormalityStrand[keyof typeof FormalityStrand];
+
+export const VocabularyStrand = {
+    SYNONYMS_AND_ANTONYMS: 'SYNONYMS_AND_ANTONYMS',
+    PREFIXES: 'PREFIXES',
+    SUFFIXES: 'SUFFIXES',
+    WORD_FAMILIES: 'WORD_FAMILIES',
+} as const;
+
+export type VocabularyStrand = typeof VocabularyStrand[keyof typeof VocabularyStrand];
+
 export const GrammarModule = {
     PHRASES_CLAUSES_AND_CONJUNCTIONS: 'PHRASES_CLAUSES_AND_CONJUNCTIONS',
     CLAUSES: 'CLAUSES',
@@ -17,9 +35,19 @@ export const GrammarModule = {
     SENTENCE_FUNCTIONS: 'SENTENCE_FUNCTIONS',
     COORDINATING_CONJUNCTIONS: 'COORDINATING_CONJUNCTIONS',
     NOUN_PHRASES: 'NOUN_PHRASES',
+    STANDARD_ENGLISH_AND_FORMALITY: 'STANDARD_ENGLISH_AND_FORMALITY',
+    VOCABULARY_AND_LANGUAGE_STRATEGIES: 'VOCABULARY_AND_LANGUAGE_STRATEGIES',
+    ...FormalityStrand,
+    ...VocabularyStrand,
 } as const;
 
 export type GrammarModule = typeof GrammarModule[keyof typeof GrammarModule];
+
+export const isFormalityStrand = (module: GrammarModule): module is FormalityStrand =>
+    Object.values(FormalityStrand).some(strand => strand === module);
+
+export const isVocabularyStrand = (module: GrammarModule): module is VocabularyStrand =>
+    Object.values(VocabularyStrand).some(strand => strand === module);
 
 export const isPhraseClauseTopic = (module: GrammarModule): boolean =>
     module === GrammarModule.CLAUSES ||
@@ -106,6 +134,16 @@ export const getClauseDisplayName = (type: string): string => {
         case ClauseType.PRONOUN: return 'Relative Pronoun'; // Keeps legacy Clause pronoun
         case GrammarModule.COORDINATING_CONJUNCTIONS: return 'Co-ordinating Conjunctions';
         case GrammarModule.NOUN_PHRASES: return 'Noun Phrases';
+
+        case FormalityStrand.STANDARD_ENGLISH: return 'Standard English';
+        case FormalityStrand.FORMAL_INFORMAL_VOCABULARY: return 'Formal and Informal Vocabulary';
+        case FormalityStrand.FORMAL_INFORMAL_STRUCTURES: return 'Formal and Informal Structures';
+        case FormalityStrand.SUBJUNCTIVE_FORM: return 'The Subjunctive Form';
+
+        case VocabularyStrand.SYNONYMS_AND_ANTONYMS: return 'Synonyms and antonyms';
+        case VocabularyStrand.PREFIXES: return 'Prefixes';
+        case VocabularyStrand.SUFFIXES: return 'Suffixes';
+        case VocabularyStrand.WORD_FAMILIES: return 'Word families';
 
         // Tenses
         case TenseType.SIMPLE_PAST: return 'Simple Past';

@@ -10,12 +10,14 @@ import { COMMA_PRACTICE_QUESTIONS } from '../../data/commaPractice';
 import { SENTENCE_FUNCTIONS_PRACTICE_QUESTIONS } from '../../data/sentenceFunctionsPractice';
 import { COORDINATING_CONJUNCTIONS_PRACTICE_QUESTIONS } from '../../data/coordinatingConjunctionsPractice';
 import { NOUN_PHRASES_PRACTICE_QUESTIONS } from '../../data/nounPhrasesPractice';
+import { FORMALITY_PRACTICE_QUESTIONS } from '../../data/formalityPractice';
+import { VOCABULARY_PRACTICE_QUESTIONS } from '../../data/vocabularyPractice';
 import type { Chunk, PracticeQuestionContent } from '../../data/practiceQuestions';
 import { SentenceHighlighter } from './SentenceHighlighter';
 import { FeedbackOverlay } from './FeedbackOverlay';
 import { useGameState } from '../../context/useGameState';
-import { ClauseType, GrammarModule, TenseType, VoiceType, WordClassType } from '../../types';
-import { ModuleSelector, PhraseClauseMenu } from '../../components/ModuleSelector';
+import { ClauseType, GrammarModule, TenseType, VoiceType, WordClassType, isFormalityStrand, isVocabularyStrand } from '../../types';
+import { FormalityMenu, ModuleSelector, PhraseClauseMenu, VocabularyMenu } from '../../components/ModuleSelector';
 import { MultipleChoiceQuestion } from '../../components/MultipleChoiceQuestion';
 import { PunctuationEditor } from './PunctuationEditor';
 import { ContractionEditor } from './ContractionEditor';
@@ -24,6 +26,8 @@ const DIRECT_PRACTICE_QUESTIONS: Partial<Record<GrammarModule, PracticeQuestionC
     [GrammarModule.SENTENCE_FUNCTIONS]: SENTENCE_FUNCTIONS_PRACTICE_QUESTIONS,
     [GrammarModule.COORDINATING_CONJUNCTIONS]: COORDINATING_CONJUNCTIONS_PRACTICE_QUESTIONS,
     [GrammarModule.NOUN_PHRASES]: NOUN_PHRASES_PRACTICE_QUESTIONS,
+    ...FORMALITY_PRACTICE_QUESTIONS,
+    ...VOCABULARY_PRACTICE_QUESTIONS,
 };
 
 const PUNCTUATION_QUESTIONS = [
@@ -72,11 +76,13 @@ export const PracticeContainer: React.FC = () => {
     } = useGameState();
 
     const isSentenceFunctions = selectedModule === GrammarModule.SENTENCE_FUNCTIONS;
-    const directPracticeTopic = selectedModule === GrammarModule.COORDINATING_CONJUNCTIONS || selectedModule === GrammarModule.NOUN_PHRASES
-        ? selectedModule
-        : null;
+    const isFormalityPractice = selectedModule !== null && isFormalityStrand(selectedModule);
+    const isVocabularyPractice = selectedModule !== null && isVocabularyStrand(selectedModule);
+    const isPhraseClausePracticeTopic = selectedModule === GrammarModule.COORDINATING_CONJUNCTIONS || selectedModule === GrammarModule.NOUN_PHRASES;
+    const directPracticeTopic = !isSentenceFunctions && selectedModule && DIRECT_PRACTICE_QUESTIONS[selectedModule]
+        ? selectedModule : null;
     const hasDirectPractice = isSentenceFunctions || directPracticeTopic !== null;
-    const isPhraseClausePractice = directPracticeTopic !== null || selectedModule === GrammarModule.PHRASES_CLAUSES_AND_CONJUNCTIONS;
+    const isPhraseClausePractice = isPhraseClausePracticeTopic || selectedModule === GrammarModule.PHRASES_CLAUSES_AND_CONJUNCTIONS;
 
     const currentQuestion = shuffledQuestions[currentIndex];
     const isFinished = currentIndex >= shuffledQuestions.length && shuffledQuestions.length > 0;
@@ -145,7 +151,13 @@ export const PracticeContainer: React.FC = () => {
         }
 
         resetSelection();
-        if (directPracticeTopic) setSelectedModule(GrammarModule.PHRASES_CLAUSES_AND_CONJUNCTIONS);
+        if (isFormalityPractice) {
+            setSelectedModule(GrammarModule.STANDARD_ENGLISH_AND_FORMALITY);
+        } else if (isVocabularyPractice) {
+            setSelectedModule(GrammarModule.VOCABULARY_AND_LANGUAGE_STRATEGIES);
+        } else if (directPracticeTopic) {
+            setSelectedModule(GrammarModule.PHRASES_CLAUSES_AND_CONJUNCTIONS);
+        }
     };
 
     const handleSelectChunk = (chunk: Chunk) => {
@@ -211,12 +223,16 @@ export const PracticeContainer: React.FC = () => {
         if (isCorrect) {
             incrementStreak();
             if (selectedPunctuation) updatePunctuationScore(selectedPunctuation, 10);
-            setFeedback({ isCorrect: true, message: "Great contraction! ✍️" });
+            if (directPracticeTopic) updateModulePracticeScore(directPracticeTopic, 10);
+            setFeedback({ isCorrect: true, message: currentQuestion.explanation ?? 'Great contraction! ✍️' });
         } else {
             resetStreak();
+            const answer = Array.isArray(currentQuestion.correctAnswer)
+                ? currentQuestion.correctAnswer[0]
+                : currentQuestion.correctAnswer;
             setFeedback({
                 isCorrect: false,
-                message: `Not quite right. The correct contraction is: ${currentQuestion.correctAnswer}`
+                message: currentQuestion.hint ?? `Not quite right. The correct contraction is: ${answer}`,
             });
         }
     };
@@ -370,6 +386,14 @@ export const PracticeContainer: React.FC = () => {
     }
 
     // Module Menus
+    if (selectedModule === GrammarModule.STANDARD_ENGLISH_AND_FORMALITY) {
+        return <FormalityMenu onSelect={selectModule} onBack={handleBackToModules} />;
+    }
+
+    if (selectedModule === GrammarModule.VOCABULARY_AND_LANGUAGE_STRATEGIES) {
+        return <VocabularyMenu onSelect={selectModule} onBack={handleBackToModules} />;
+    }
+
     if (selectedModule === GrammarModule.PHRASES_CLAUSES_AND_CONJUNCTIONS && !selectedCategory) {
         return (
             <PhraseClauseMenu onSelect={selectModule} onSelectClause={selectCategory} onBack={handleBackToModules} />
@@ -521,7 +545,7 @@ export const PracticeContainer: React.FC = () => {
     return (
         <div className="practice-container">
             <div className="header-info">
-                <button className="back-link" onClick={handleLeaveTopic}>← {isPhraseClausePractice ? 'topics' : isSentenceFunctions ? 'modules' : 'Menu'}</button>
+                <button className="back-link" onClick={handleLeaveTopic}>← {isFormalityPractice ? 'strands' : isPhraseClausePractice || isVocabularyPractice ? 'topics' : isSentenceFunctions ? 'modules' : 'Menu'}</button>
                 <span className="question-counter">Question {currentIndex + 1} / {shuffledQuestions.length}</span>
                 <span className="streak-badge">🔥 Streak</span>
             </div>

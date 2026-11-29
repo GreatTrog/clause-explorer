@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { CompleteQuestion } from '../../data/masteryQuestions';
 
 interface SentenceCompleterProps {
@@ -8,6 +8,9 @@ interface SentenceCompleterProps {
 
 export const SentenceCompleter: React.FC<SentenceCompleterProps> = ({ question, onComplete }) => {
     const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
+    const feedbackTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+    useEffect(() => () => clearTimeout(feedbackTimer.current), []);
 
     // Shuffle options once on mount (since component is re-keyed for each question)
     const [shuffledOptions] = useState(() =>
@@ -20,7 +23,7 @@ export const SentenceCompleter: React.FC<SentenceCompleterProps> = ({ question, 
         const option = question.options.find(o => o.id === optionId);
         if (option) {
             // Ideally show animation then trigger complete
-            setTimeout(() => {
+            feedbackTimer.current = setTimeout(() => {
                 onComplete(option.isCorrect);
             }, 500);
         }

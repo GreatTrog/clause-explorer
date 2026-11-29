@@ -10,10 +10,12 @@ import { COMMA_CURRICULUM } from '../../data/commaCurriculum';
 import { SENTENCE_FUNCTIONS_CURRICULUM } from '../../data/sentenceFunctionsCurriculum';
 import { COORDINATING_CONJUNCTIONS_CURRICULUM } from '../../data/coordinatingConjunctionsCurriculum';
 import { NOUN_PHRASES_CURRICULUM } from '../../data/nounPhrasesCurriculum';
+import { FORMALITY_CURRICULUM } from '../../data/formalityCurriculum';
+import { VOCABULARY_CURRICULUM } from '../../data/vocabularyCurriculum';
 import { LearnCard } from './LearnCard';
 import { useGameState } from '../../context/useGameState';
-import { ModuleSelector, PhraseClauseMenu } from '../../components/ModuleSelector';
-import { GrammarModule, WordClassType, ClauseType, isPhraseClauseTopic } from '../../types';
+import { FormalityMenu, ModuleSelector, PhraseClauseMenu, VocabularyMenu } from '../../components/ModuleSelector';
+import { GrammarModule, WordClassType, ClauseType, isFormalityStrand, isPhraseClauseTopic, isVocabularyStrand } from '../../types';
 
 interface LearnContainerProps {
   onComplete: () => void;
@@ -38,7 +40,20 @@ export const LearnContainer: React.FC<LearnContainerProps> = ({ onComplete }) =>
     return <PhraseClauseMenu onSelect={setSelectedModule} onBack={() => setSelectedModule(null)} />;
   }
 
-  const parentModule = isPhraseClauseTopic(selectedModule) ? GrammarModule.PHRASES_CLAUSES_AND_CONJUNCTIONS : null;
+  if (selectedModule === GrammarModule.STANDARD_ENGLISH_AND_FORMALITY) {
+    return <FormalityMenu onSelect={setSelectedModule} onBack={() => setSelectedModule(null)} />;
+  }
+
+  if (selectedModule === GrammarModule.VOCABULARY_AND_LANGUAGE_STRATEGIES) {
+    return <VocabularyMenu onSelect={setSelectedModule} onBack={() => setSelectedModule(null)} />;
+  }
+
+  const formalityStrand = isFormalityStrand(selectedModule) ? selectedModule : null;
+  const vocabularyStrand = isVocabularyStrand(selectedModule) ? selectedModule : null;
+  let parentModule: GrammarModule | null = null;
+  if (formalityStrand) parentModule = GrammarModule.STANDARD_ENGLISH_AND_FORMALITY;
+  if (vocabularyStrand) parentModule = GrammarModule.VOCABULARY_AND_LANGUAGE_STRATEGIES;
+  if (isPhraseClauseTopic(selectedModule)) parentModule = GrammarModule.PHRASES_CLAUSES_AND_CONJUNCTIONS;
 
   // --- MENU STYLES (Reused) ---
   const MENU_STYLES = `
@@ -203,7 +218,11 @@ export const LearnContainer: React.FC<LearnContainerProps> = ({ onComplete }) =>
   }
 
   let content = LEARN_CONTENT;
-  if (selectedModule === GrammarModule.TENSES) {
+  if (formalityStrand) {
+    content = FORMALITY_CURRICULUM[formalityStrand];
+  } else if (vocabularyStrand) {
+    content = VOCABULARY_CURRICULUM[vocabularyStrand];
+  } else if (selectedModule === GrammarModule.TENSES) {
     content = TENSES_CONTENT;
   } else if (selectedModule === GrammarModule.VOICE) {
     content = VOICE_CURRICULUM;
@@ -257,7 +276,11 @@ export const LearnContainer: React.FC<LearnContainerProps> = ({ onComplete }) =>
       setCurrentIndex(prev => prev + 1);
     } else {
       markLearnCompleted();
-      onComplete(); // Note: This might exit the whole Learn mode back to Home
+      if (formalityStrand || vocabularyStrand) {
+        handleBackToModules();
+      } else {
+        onComplete();
+      }
     }
   };
 
@@ -289,7 +312,7 @@ export const LearnContainer: React.FC<LearnContainerProps> = ({ onComplete }) =>
   return (
     <div className="learn-container">
       <div className="header-nav" style={{ marginBottom: '1rem' }}>
-        <button className="back-link" onClick={handleBackToModules}>← {selectedWordClass || selectedPunctuation || parentModule ? 'topics' : 'modules'}</button>
+        <button className="back-link" onClick={handleBackToModules}>← {formalityStrand ? 'strands' : selectedWordClass || selectedPunctuation || parentModule ? 'topics' : 'modules'}</button>
       </div>
 
       <div className="progress-bar-container">
