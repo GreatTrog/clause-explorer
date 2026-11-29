@@ -31,6 +31,7 @@ export const GrammarModule = {
     TENSES: 'TENSES',
     VOICE: 'VOICE',
     WORD_CLASSES: 'WORD_CLASSES',
+    SUBJECT_AND_OBJECT: 'SUBJECT_AND_OBJECT',
     PUNCTUATION: 'PUNCTUATION',
     SENTENCE_FUNCTIONS: 'SENTENCE_FUNCTIONS',
     COORDINATING_CONJUNCTIONS: 'COORDINATING_CONJUNCTIONS',
@@ -60,6 +61,7 @@ export const ClauseType = {
     RELATIVE: 'RELATIVE',
     CONJUNCTION: 'CONJUNCTION',
     PRONOUN: 'PRONOUN',
+    CAPITAL_LETTERS_AND_FULL_STOPS: 'CAPITAL_LETTERS_AND_FULL_STOPS',
     DIRECT_SPEECH: 'DIRECT_SPEECH',
     APOSTROPHE_OMISSION: 'APOSTROPHE_OMISSION',
     APOSTROPHE_POSSESSION: 'APOSTROPHE_POSSESSION',
@@ -135,6 +137,7 @@ export const getClauseDisplayName = (type: string): string => {
         case ClauseType.PRONOUN: return 'Relative Pronoun'; // Keeps legacy Clause pronoun
         case GrammarModule.COORDINATING_CONJUNCTIONS: return 'Co-ordinating Conjunctions';
         case GrammarModule.NOUN_PHRASES: return 'Noun Phrases';
+        case GrammarModule.SUBJECT_AND_OBJECT: return 'Subject and Object';
 
         case FormalityStrand.STANDARD_ENGLISH: return 'Standard English';
         case FormalityStrand.FORMAL_INFORMAL_VOCABULARY: return 'Formal and Informal Vocabulary';
@@ -171,6 +174,7 @@ export const getClauseDisplayName = (type: string): string => {
         case 'WC_INTERJECTION': return 'Interjection';
 
         // Punctuation
+        case ClauseType.CAPITAL_LETTERS_AND_FULL_STOPS: return 'Capital Letters and Full Stops';
         case 'DIRECT_SPEECH': return 'Direct Speech';
         case 'APOSTROPHE_OMISSION': return 'Apostrophes for Omission';
         case 'APOSTROPHE_POSSESSION': return 'Apostrophes for Possession';

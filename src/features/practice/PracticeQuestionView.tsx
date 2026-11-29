@@ -58,7 +58,8 @@ export function PracticeQuestionView({
                 />
             )}
             {text !== undefined && correctSentence !== undefined && (
-                <PunctuationEditor originalText={text} correctSentence={correctSentence} onComplete={correct => onComplete(correct, 'punctuation')} />
+                <PunctuationEditor originalText={text} correctSentence={correctSentence}
+                    editCapitalisation={question.editCapitalisation} onComplete={correct => onComplete(correct, 'punctuation')} />
             )}
             {sentence !== undefined && correctAnswer !== undefined && (
                 <ContractionEditor sentence={sentence} correctAnswer={correctAnswer} onComplete={correct => onComplete(correct, 'contraction')} />

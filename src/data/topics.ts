@@ -1,12 +1,20 @@
 import { ClauseType, FormalityStrand, GrammarModule, SentenceFunction, TenseType, VocabularyStrand, VoiceType, WordClassType, getClauseDisplayName } from '../types';
 
 const clauseSkills = [ClauseType.MAIN, ClauseType.SUBORDINATE, ClauseType.RELATIVE, ClauseType.CONJUNCTION, ClauseType.PRONOUN] as const;
-const punctuationSkills = [ClauseType.DIRECT_SPEECH, ClauseType.APOSTROPHE_OMISSION, ClauseType.APOSTROPHE_POSSESSION, ClauseType.CLAUSE_BOUNDARIES, ClauseType.COMMAS, ClauseType.PARENTHESIS] as const;
+const punctuationSkills = [
+    ClauseType.CAPITAL_LETTERS_AND_FULL_STOPS,
+    ClauseType.DIRECT_SPEECH,
+    ClauseType.APOSTROPHE_OMISSION,
+    ClauseType.APOSTROPHE_POSSESSION,
+    ClauseType.CLAUSE_BOUNDARIES,
+    ClauseType.COMMAS,
+    ClauseType.PARENTHESIS,
+] as const;
 
 type SkillModules = typeof GrammarModule.CLAUSES | typeof GrammarModule.PUNCTUATION | typeof GrammarModule.TENSES |
     typeof GrammarModule.VOICE | typeof GrammarModule.WORD_CLASSES | typeof GrammarModule.SENTENCE_FUNCTIONS;
 
-export type Topic = { label: string } & (
+export type Topic = { label: string; overview?: true } & (
     | { module: typeof GrammarModule.CLAUSES; skill?: typeof clauseSkills[number] }
     | { module: typeof GrammarModule.PUNCTUATION; skill: typeof punctuationSkills[number] }
     | { module: typeof GrammarModule.TENSES; skill?: TenseType }
@@ -18,7 +26,6 @@ export type Topic = { label: string } & (
 
 interface TopicGroup {
     label: string;
-    overview?: Topic;
     topics: Topic[];
 }
 
@@ -29,8 +36,8 @@ export const TOPIC_GROUPS: TopicGroup[] = [
     },
     {
         label: 'Phrases, Clauses and Conjunctions',
-        overview: { module: GrammarModule.CLAUSES, label: 'All clause skills' },
         topics: [
+            { module: GrammarModule.CLAUSES, label: 'All clause skills', overview: true },
             ...clauseSkills.map(skill => ({ module: GrammarModule.CLAUSES, skill, label: `${getClauseDisplayName(skill)}s` }) as const),
             { module: GrammarModule.COORDINATING_CONJUNCTIONS, label: 'Co-ordinating Conjunctions' },
             { module: GrammarModule.NOUN_PHRASES, label: 'Noun Phrases' },
@@ -38,18 +45,25 @@ export const TOPIC_GROUPS: TopicGroup[] = [
     },
     {
         label: 'Tenses',
-        overview: { module: GrammarModule.TENSES, label: 'All tenses' },
-        topics: Object.values(TenseType).map(skill => ({ module: GrammarModule.TENSES, skill, label: getClauseDisplayName(skill) })),
+        topics: [
+            { module: GrammarModule.TENSES, label: 'All tenses', overview: true },
+            ...Object.values(TenseType).map(skill => ({ module: GrammarModule.TENSES, skill, label: getClauseDisplayName(skill) }) as const),
+        ],
     },
     {
         label: 'Active & Passive',
-        overview: { module: GrammarModule.VOICE, label: 'Both voices' },
-        topics: Object.values(VoiceType).map(skill => ({ module: GrammarModule.VOICE, skill, label: getClauseDisplayName(skill) })),
+        topics: [
+            { module: GrammarModule.VOICE, label: 'Both voices', overview: true },
+            ...Object.values(VoiceType).map(skill => ({ module: GrammarModule.VOICE, skill, label: getClauseDisplayName(skill) }) as const),
+        ],
     },
     {
-        label: 'Word Classes',
-        overview: { module: GrammarModule.WORD_CLASSES, label: 'All word classes' },
-        topics: Object.values(WordClassType).map(skill => ({ module: GrammarModule.WORD_CLASSES, skill, label: `${getClauseDisplayName(skill)}s` })),
+        label: 'Grammatical Terms and Word Classes',
+        topics: [
+            { module: GrammarModule.SUBJECT_AND_OBJECT, label: getClauseDisplayName(GrammarModule.SUBJECT_AND_OBJECT) },
+            { module: GrammarModule.WORD_CLASSES, label: 'All word classes', overview: true },
+            ...Object.values(WordClassType).map(skill => ({ module: GrammarModule.WORD_CLASSES, skill, label: `${getClauseDisplayName(skill)}s` }) as const),
+        ],
     },
     {
         label: 'Functions of Sentences',

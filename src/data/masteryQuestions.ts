@@ -71,6 +71,7 @@ export interface TextInputQuestion {
     correctAnswer: string;
     promptLabel?: string; // e.g. "(to run)"
     fullSentence?: boolean;
+    multiline?: boolean;
     caseInsensitive?: boolean;
 }
 
@@ -102,6 +103,7 @@ export interface PunctuationEditQuestion {
     question?: string;
     originalText: string;
     correctSentence: string | string[];
+    editCapitalisation?: boolean;
 }
 
 export interface ContractionEditQuestion {

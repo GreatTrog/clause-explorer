@@ -34,26 +34,34 @@ export const WordInputQuestion: React.FC<WordInputQuestionProps> = ({ question, 
         }
     };
 
+    const inputProps = {
+        autoFocus: true,
+        value: input,
+        onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setInput(event.target.value),
+        className: `word-input ${status.toLowerCase()}`,
+        placeholder: question.promptLabel || 'type here...',
+        'aria-label': question.promptLabel ?? 'Answer',
+        disabled: status !== 'IDLE',
+        autoCorrect: 'off',
+        autoCapitalize: question.fullSentence ? 'sentences' : 'off',
+        spellCheck: false,
+    };
+
     return (
-        <div className="word-input-game">
+        <div className={question.multiline ? 'word-input-game multiline-answer' : 'word-input-game'}>
             <div className="sentence-container">
-                <span className="sentence-part">{question.sentenceBefore}</span>
+                {question.sentenceBefore && <span className="sentence-part">{question.sentenceBefore}</span>}
                 <form onSubmit={handleSubmit} className={question.fullSentence ? 'input-form full-sentence' : 'input-form'}>
-                    <input
-                        type="text"
-                        autoFocus
-                        value={input}
-                        onChange={(e) => setInput(e.target.value)}
-                        className={`word-input ${status.toLowerCase()}`}
-                        placeholder={question.promptLabel || "type here..."}
-                        aria-label={question.promptLabel ?? 'Answer'}
-                        disabled={status !== 'IDLE'}
-                        autoCorrect="off"
-                        autoCapitalize={question.fullSentence ? 'sentences' : 'off'}
-                        spellCheck="false"
-                    />
+                    {question.multiline ? (
+                        <textarea {...inputProps} rows={3} onKeyDown={event => {
+                            if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                                event.preventDefault();
+                                if (input.trim()) handleSubmit();
+                            }
+                        }} />
+                    ) : <input {...inputProps} type="text" />}
                 </form>
-                <span className="sentence-part">{question.sentenceAfter}</span>
+                {question.sentenceAfter && <span className="sentence-part">{question.sentenceAfter}</span>}
             </div>
 
             {status === 'INCORRECT' && (
@@ -129,6 +137,27 @@ export const WordInputQuestion: React.FC<WordInputQuestionProps> = ({ question, 
                 .full-sentence,
                 .full-sentence .word-input {
                     width: 100%;
+                }
+
+                .multiline-answer {
+                    padding: clamp(1rem, 4vw, 2rem);
+                }
+
+                .multiline-answer .sentence-container,
+                .multiline-answer .input-form {
+                    width: 100%;
+                }
+
+                .multiline-answer textarea.word-input {
+                    display: block;
+                    box-sizing: border-box;
+                    width: 100%;
+                    padding: 0.75rem;
+                    font-size: clamp(1rem, 3vw, 1.5rem);
+                    line-height: 1.5;
+                    text-align: left;
+                    resize: vertical;
+                    transition: border-color 0.2s, box-shadow 0.2s;
                 }
 
                 .word-input.correct {

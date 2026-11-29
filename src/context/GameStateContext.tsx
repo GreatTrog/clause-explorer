@@ -11,6 +11,7 @@ const INITIAL_PROGRESS: UserProgress = {
         [ClauseType.RELATIVE]: 0,
         [ClauseType.CONJUNCTION]: 0,
         [ClauseType.PRONOUN]: 0,
+        [ClauseType.CAPITAL_LETTERS_AND_FULL_STOPS]: 0,
         [ClauseType.DIRECT_SPEECH]: 0,
         [ClauseType.APOSTROPHE_OMISSION]: 0,
         [ClauseType.APOSTROPHE_POSSESSION]: 0,
@@ -43,6 +44,7 @@ const INITIAL_PROGRESS: UserProgress = {
         [WordClassType.INTERJECTION]: 0,
     },
     punctuationScores: {
+        [ClauseType.CAPITAL_LETTERS_AND_FULL_STOPS]: 0,
         ['DIRECT_SPEECH']: 0,
         ['APOSTROPHE_OMISSION']: 0,
         ['APOSTROPHE_POSSESSION']: 0,

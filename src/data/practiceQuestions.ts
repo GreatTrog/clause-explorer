@@ -15,6 +15,7 @@ export interface PracticeQuestionContent {
     chunks?: Chunk[]; // Optional for Highlight questions
     options?: { id: string; text: string; isCorrect: boolean }[]; // Optional for MC questions
     correctSentence?: string | string[]; // For PunctuationEditor
+    editCapitalisation?: boolean;
     sentence?: string; // For ContractionEditor
     correctAnswer?: string | string[]; // For ContractionEditor
     explanation?: string; // Explanation for answer

@@ -65,7 +65,8 @@ export function MasteryQuestionView({
                     <WrittenResponse question={question} onNext={onWrittenResponseNext} />
                 )}
                 {question.type === MasteryQuestionType.PUNCTUATION_EDIT && (
-                    <PunctuationEditor originalText={question.originalText} correctSentence={question.correctSentence} onComplete={onComplete} />
+                    <PunctuationEditor originalText={question.originalText} correctSentence={question.correctSentence}
+                        editCapitalisation={question.editCapitalisation} onComplete={onComplete} />
                 )}
                 {question.type === MasteryQuestionType.CONTRACTION_EDIT && (
                     <ContractionEditor sentence={question.sentence} correctAnswer={question.correctAnswer} onComplete={onComplete} />

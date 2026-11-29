@@ -64,6 +64,7 @@ function topicFamily(topic: string): string {
     // Keep strands and punctuation subtopics from crowding out smaller topic families.
     const module = topic as GrammarModule;
     if (isPhraseClauseTopic(module)) return GrammarModule.PHRASES_CLAUSES_AND_CONJUNCTIONS;
+    if (module === GrammarModule.SUBJECT_AND_OBJECT) return GrammarModule.WORD_CLASSES;
     if (isFormalityStrand(module)) return GrammarModule.STANDARD_ENGLISH_AND_FORMALITY;
     if (isVocabularyStrand(module)) return GrammarModule.VOCABULARY_AND_LANGUAGE_STRATEGIES;
     if (Object.values(ClauseType).some(type => type === topic)) return GrammarModule.PUNCTUATION;

@@ -27,8 +27,8 @@ export function TopicIndex({ mode, onSelect, returnTo }: TopicIndexProps) {
             <h1 id="topic-index-heading" ref={title} tabIndex={-1}>Choose a topic</h1>
             <nav className="topic-groups" aria-labelledby="topic-index-heading">
                 {TOPIC_GROUPS.map(group => {
-                    const topics = group.overview && mode !== AppMode.PRACTICE
-                        ? [group.overview, ...group.topics]
+                    const topics = mode === AppMode.PRACTICE
+                        ? group.topics.filter(topic => !topic.overview)
                         : group.topics;
                     return (
                         <section className="topic-group" key={group.label}>

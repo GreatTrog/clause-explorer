@@ -3,10 +3,11 @@ import React, { useState, useId } from 'react';
 interface PunctuationEditorProps {
     originalText: string;
     correctSentence: string | string[];
+    editCapitalisation?: boolean;
     onComplete: (isCorrect: boolean) => void;
 }
 
-export const PunctuationEditor: React.FC<PunctuationEditorProps> = ({ originalText, correctSentence, onComplete }) => {
+export const PunctuationEditor: React.FC<PunctuationEditorProps> = ({ originalText, correctSentence, editCapitalisation, onComplete }) => {
     const [userInput, setUserInput] = useState(originalText);
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
@@ -58,7 +59,9 @@ export const PunctuationEditor: React.FC<PunctuationEditorProps> = ({ originalTe
     return (
         <div className="punctuation-editor">
             <div className="editor-card">
-                <label className="instruction-mini" htmlFor={editorId}>Edit the text below to use correct punctuation.</label>
+                <label className="instruction-mini" htmlFor={editorId}>
+                    {editCapitalisation ? 'Edit the text below. Keep the same words.' : 'Edit the text below to use correct punctuation.'}
+                </label>
                 <textarea
                     id={editorId}
                     autoFocus
@@ -67,11 +70,17 @@ export const PunctuationEditor: React.FC<PunctuationEditorProps> = ({ originalTe
                     disabled={isSubmitted}
                     rows={Math.max(2, originalText.split('\n').length)}
                     className={`editor-input ${isCorrect === true ? 'correct' : isCorrect === false ? 'incorrect' : ''}`}
+                    autoCapitalize={editCapitalisation ? 'off' : undefined}
+                    autoCorrect={editCapitalisation ? 'off' : undefined}
                     spellCheck={false}
                 />
 
                 {wordsChanged() && (
-                    <p className="warning-text">⚠️ It looks like you changed some words! Only change the punctuation.</p>
+                    <p className="warning-text">
+                        {editCapitalisation
+                            ? '⚠️ It looks like you changed some words! Only change capital letters and punctuation.'
+                            : '⚠️ It looks like you changed some words! Only change the punctuation.'}
+                    </p>
                 )}
 
                 {!isSubmitted && (

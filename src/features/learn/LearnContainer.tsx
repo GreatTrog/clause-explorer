@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ActivityHeader } from '../../components/ActivityHeader';
 import { useGameState } from '../../context/useGameState';
 import { APOSTROPHE_OMISSION_CURRICULUM, APOSTROPHE_POSSESSION_CURRICULUM } from '../../data/apostropheCurriculum';
+import { CAPITAL_LETTERS_CURRICULUM } from '../../data/capitalLettersCurriculum';
 import { CLAUSE_BOUNDARY_CURRICULUM } from '../../data/clauseBoundaryCurriculum';
 import { COMMA_CURRICULUM } from '../../data/commaCurriculum';
 import { COORDINATING_CONJUNCTIONS_CURRICULUM } from '../../data/coordinatingConjunctionsCurriculum';
@@ -12,6 +13,7 @@ import { NOUN_PHRASES_CURRICULUM } from '../../data/nounPhrasesCurriculum';
 import { PARENTHESIS_CURRICULUM } from '../../data/parenthesisCurriculum';
 import { PUNCTUATION_CURRICULUM } from '../../data/punctuationCurriculum';
 import { SENTENCE_FUNCTIONS_CURRICULUM } from '../../data/sentenceFunctionsCurriculum';
+import { SUBJECT_AND_OBJECT_CURRICULUM } from '../../data/subjectAndObjectCurriculum';
 import { TENSES_CONTENT } from '../../data/tensesCurriculum';
 import { findSkillTopic } from '../../data/topics';
 import type { Topic } from '../../data/topics';
@@ -29,6 +31,8 @@ const lessons: Partial<Record<GrammarModule | ClauseType, LearnPage[]>> = {
     [GrammarModule.COORDINATING_CONJUNCTIONS]: COORDINATING_CONJUNCTIONS_CURRICULUM,
     [GrammarModule.NOUN_PHRASES]: NOUN_PHRASES_CURRICULUM,
     [GrammarModule.WORD_CLASSES]: WORD_CLASSES_CURRICULUM,
+    [GrammarModule.SUBJECT_AND_OBJECT]: SUBJECT_AND_OBJECT_CURRICULUM,
+    [ClauseType.CAPITAL_LETTERS_AND_FULL_STOPS]: CAPITAL_LETTERS_CURRICULUM,
     [ClauseType.DIRECT_SPEECH]: PUNCTUATION_CURRICULUM,
     [ClauseType.APOSTROPHE_OMISSION]: APOSTROPHE_OMISSION_CURRICULUM,
     [ClauseType.APOSTROPHE_POSSESSION]: APOSTROPHE_POSSESSION_CURRICULUM,

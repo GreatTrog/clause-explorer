@@ -89,7 +89,8 @@ export function PracticeContainer({ topic, onBack, onHome, onMastery }: Practice
         switch (kind) {
             case 'punctuation': {
                 const answer = Array.isArray(question.correctSentence) ? question.correctSentence[0] : question.correctSentence;
-                message = isCorrect ? 'Perfect punctuation! ✨' : `Not quite right. The correct version is:\n\n${answer}`;
+                message = isCorrect ? (question.editCapitalisation ? question.explanation ?? 'Correct! Well done.' : 'Perfect punctuation! ✨')
+                    : `Not quite right. The correct version is:\n\n${answer}`;
                 break;
             }
             case 'contraction': {
