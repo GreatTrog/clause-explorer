@@ -3,6 +3,7 @@ export const AppMode = {
     LEARN: 'LEARN',
     PRACTICE: 'PRACTICE',
     MASTERY: 'MASTERY',
+    TEST_ME: 'TEST_ME',
 } as const;
 
 export type AppMode = typeof AppMode[keyof typeof AppMode];

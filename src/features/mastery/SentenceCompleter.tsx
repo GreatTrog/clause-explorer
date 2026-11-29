@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { CompleteQuestion } from '../../data/masteryQuestions';
+import { shuffle } from '../../data/shuffle';
 
 interface SentenceCompleterProps {
     question: CompleteQuestion;
@@ -13,9 +14,7 @@ export const SentenceCompleter: React.FC<SentenceCompleterProps> = ({ question, 
     useEffect(() => () => clearTimeout(feedbackTimer.current), []);
 
     // Shuffle options once on mount (since component is re-keyed for each question)
-    const [shuffledOptions] = useState(() =>
-        [...question.options].sort(() => Math.random() - 0.5)
-    );
+    const [shuffledOptions] = useState(() => shuffle(question.options));
 
     const handleSelect = (optionId: string) => {
         setSelectedOptionId(optionId);

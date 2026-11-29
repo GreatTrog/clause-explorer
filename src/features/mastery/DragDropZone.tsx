@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { DragDropQuestion, GrammarCategory } from '../../data/masteryQuestions';
 import { getClauseDisplayName } from '../../types';
 
@@ -10,6 +10,21 @@ interface DragDropZoneProps {
 export const DragDropZone: React.FC<DragDropZoneProps> = ({ question, onComplete }) => {
   // Store items that have been placed: { [itemId]: zoneType }
   const [placedItems, setPlacedItems] = useState<Record<string, GrammarCategory>>({});
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+  const feedbackTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const allPlaced = question.items.every(item => placedItems[item.id]);
+  useEffect(() => () => clearTimeout(feedbackTimer.current), []);
+
+  const placeItem = (id: string, zone: GrammarCategory) => {
+    if (allPlaced || feedbackTimer.current !== undefined || !question.items.some(item => item.id === id)) return;
+
+    const next = { ...placedItems, [id]: zone };
+    setPlacedItems(next);
+    setSelectedItemId(null);
+    if (question.items.every(item => next[item.id])) {
+      feedbackTimer.current = setTimeout(() => onComplete(question.items.every(item => next[item.id] === item.category)), 500);
+    }
+  };
 
   const handleDragStart = (e: React.DragEvent, id: string) => {
     e.dataTransfer.setData('text/plain', id);
@@ -23,46 +38,30 @@ export const DragDropZone: React.FC<DragDropZoneProps> = ({ question, onComplete
 
   const handleDrop = (e: React.DragEvent, zone: GrammarCategory) => {
     e.preventDefault();
-    const id = e.dataTransfer.getData('text/plain');
-
-    if (id) {
-      // Check if item is already placed? If so, we move it.
-      setPlacedItems(prev => {
-        const next = { ...prev, [id]: zone };
-
-        // Check completion immediately
-        const allPlaced = question.items.every(item => next[item.id]);
-        if (allPlaced) {
-          // Verify correctness
-          // We need to defer this slightly so state updates/render happens first? 
-          // Or perform logic here.
-          const incorrectCount = question.items.filter(item => next[item.id] !== item.category).length;
-          // Trigger onComplete after small delay to show visual snap
-          setTimeout(() => onComplete(incorrectCount === 0), 500);
-        }
-
-        return next;
-      });
-    }
+    placeItem(e.dataTransfer.getData('text/plain'), zone);
   };
 
   return (
     <div className="drag-drop-game">
+      <p className="sort-help">Drag each item, or select it and choose where to place it.</p>
       <div className="items-pool">
         {question.items.map(item => {
           if (placedItems[item.id]) return null; // Hide if placed
           return (
-            <div
+            <button
+              type="button"
               key={item.id}
               className="draggable-item"
               draggable
               onDragStart={(e) => handleDragStart(e, item.id)}
+              onClick={() => setSelectedItemId(item.id)}
+              aria-pressed={selectedItemId === item.id}
             >
               {item.text}
-            </div>
+            </button>
           );
         })}
-        {question.items.every(i => placedItems[i.id]) && <div className="placeholder">All sorted!</div>}
+        {allPlaced && <div className="placeholder">All sorted!</div>}
       </div>
 
       <div className="zones-container">
@@ -74,16 +73,25 @@ export const DragDropZone: React.FC<DragDropZoneProps> = ({ question, onComplete
             onDrop={(e) => handleDrop(e, zone)}
           >
             <h3>{getClauseDisplayName(zone)}</h3>
+            {selectedItemId && (
+              <button type="button" className="place-item" onClick={() => placeItem(selectedItemId, zone)}>
+                Place in {getClauseDisplayName(zone)}
+              </button>
+            )}
             <div className="zone-items">
               {question.items.filter(i => placedItems[i.id] === zone).map(item => (
-                <div
+                <button
+                  type="button"
                   key={item.id}
                   className="draggable-item placed"
-                  draggable // Allow moving back out or between zones? For simplicity, yes.
+                  disabled={allPlaced}
+                  draggable={!allPlaced}
                   onDragStart={(e) => handleDragStart(e, item.id)}
+                  onClick={() => setSelectedItemId(item.id)}
+                  aria-pressed={selectedItemId === item.id}
                 >
                   {item.text}
-                </div>
+                </button>
               ))}
               {question.items.filter(i => placedItems[i.id] === zone).length === 0 && (
                 <div className="drop-hint">Drop here</div>
@@ -98,6 +106,11 @@ export const DragDropZone: React.FC<DragDropZoneProps> = ({ question, onComplete
           display: flex;
           flex-direction: column;
           gap: 2rem;
+        }
+
+        .sort-help {
+          margin: 0;
+          text-align: center;
         }
 
         .items-pool {
@@ -127,6 +140,18 @@ export const DragDropZone: React.FC<DragDropZoneProps> = ({ question, onComplete
             cursor: grabbing;
         }
 
+        .draggable-item[aria-pressed="true"] {
+            outline: 2px solid var(--color-primary);
+        }
+
+        .place-item {
+            background: var(--color-primary);
+            color: white;
+            border-radius: var(--radius-sm);
+            padding: 0.4rem 0.65rem;
+            margin-bottom: 0.75rem;
+        }
+
         .draggable-item.placed {
             border-style: solid; /* Keep solid look when placed */
             background: #EFF6FF;
@@ -135,12 +160,14 @@ export const DragDropZone: React.FC<DragDropZoneProps> = ({ question, onComplete
 
         .zones-container {
           display: flex;
+          flex-wrap: wrap;
           gap: 1rem;
           justify-content: center;
         }
 
         .drop-zone {
-          flex: 1;
+          flex: 1 1 9rem;
+          min-width: 0;
           background: var(--color-background);
           border: 2px dashed #9CA3AF;
           border-radius: var(--radius-md);

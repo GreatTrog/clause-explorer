@@ -1,32 +1,12 @@
 import React, { useState } from 'react';
-import { MASTERY_QUESTIONS, MasteryQuestionType } from '../../data/masteryQuestions';
+import { MasteryQuestionType } from '../../data/masteryQuestions';
 import type { MasteryQuestion } from '../../data/masteryQuestions';
-import { TENSES_MASTERY_QUESTIONS } from '../../data/tensesMastery';
-import { VOICE_MASTERY_QUESTIONS } from '../../data/voiceMastery';
-import { WORD_CLASSES_MASTERY_QUESTIONS } from '../../data/wordClassesMastery';
-import { PUNCTUATION_MASTERY_QUESTIONS } from '../../data/punctuationMastery';
-import { APOSTROPHE_OMISSION_MASTERY_QUESTIONS, APOSTROPHE_POSSESSION_MASTERY_QUESTIONS } from '../../data/apostropheMastery';
-import { CLAUSE_BOUNDARY_MASTERY_QUESTIONS } from '../../data/clauseBoundaryMastery';
-import { COMMA_MASTERY_QUESTIONS } from '../../data/commaMastery';
-import { SENTENCE_FUNCTIONS_MASTERY_QUESTIONS } from '../../data/sentenceFunctionsMastery';
-import { COORDINATING_CONJUNCTIONS_MASTERY_QUESTIONS } from '../../data/coordinatingConjunctionsMastery';
-import { NOUN_PHRASES_MASTERY_QUESTIONS } from '../../data/nounPhrasesMastery';
-import { FORMALITY_MASTERY_QUESTIONS } from '../../data/formalityMastery';
-import { VOCABULARY_MASTERY_QUESTIONS } from '../../data/vocabularyMastery';
-import { DragDropZone } from './DragDropZone';
-import { SentenceCompleter } from './SentenceCompleter';
-import { TableClassifier } from './TableClassifier';
-import { WordInputQuestion } from './WordInputQuestion';
-import { WrittenResponse } from './WrittenResponse';
-import { MultiSelectSentence } from './MultiSelectSentence';
-import { WordBankCompleter } from './WordBankCompleter';
-import { PunctuationEditor } from '../practice/PunctuationEditor';
-import { ContractionEditor } from '../practice/ContractionEditor';
-import { SentenceHighlighter } from '../practice/SentenceHighlighter';
+import { MASTERY_BANKS } from '../../data/questionBanks';
+import { shuffle } from '../../data/shuffle';
+import { MasteryQuestionView } from './MasteryQuestionView';
 import { FeedbackOverlay } from '../practice/FeedbackOverlay';
 import { useGameState } from '../../context/useGameState';
 import { FormalityMenu, ModuleSelector, PhraseClauseMenu, VocabularyMenu } from '../../components/ModuleSelector';
-import { MarkdownText } from '../../components/MarkdownText';
 import { GrammarModule, ClauseType, isFormalityStrand, isPhraseClauseTopic, isVocabularyStrand } from '../../types';
 
 const PUNCTUATION_TOPICS = [
@@ -35,47 +15,32 @@ const PUNCTUATION_TOPICS = [
         icon: '💬',
         title: 'Direct Speech',
         description: 'Master speech marks!',
-        questions: PUNCTUATION_MASTERY_QUESTIONS,
     },
     {
         type: ClauseType.APOSTROPHE_OMISSION,
         icon: '✂️',
         title: 'Apostrophes: Omission',
         description: 'Master contractions!',
-        questions: APOSTROPHE_OMISSION_MASTERY_QUESTIONS,
     },
     {
         type: ClauseType.APOSTROPHE_POSSESSION,
         icon: '🏠',
         title: 'Apostrophes: Possession',
         description: 'Master ownership!',
-        questions: APOSTROPHE_POSSESSION_MASTERY_QUESTIONS,
     },
     {
         type: ClauseType.CLAUSE_BOUNDARIES,
         icon: '⚖️',
         title: 'Clause Boundaries',
         description: 'Master semi-colons, colons & dashes!',
-        questions: CLAUSE_BOUNDARY_MASTERY_QUESTIONS,
     },
     {
         type: ClauseType.COMMAS,
         icon: '✍️',
         title: 'Commas',
         description: 'Lists, fronted adverbials and clear meanings',
-        questions: COMMA_MASTERY_QUESTIONS,
     },
 ];
-
-// Simple Fisher-Yates shuffle
-function shuffleArray<T>(array: T[]): T[] {
-    const newArray = [...array];
-    for (let i = newArray.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
-    }
-    return newArray;
-}
 
 export const MasteryContainer: React.FC = () => {
     const [selectedModule, setSelectedModule] = useState<GrammarModule | null>(null);
@@ -87,60 +52,36 @@ export const MasteryContainer: React.FC = () => {
     const [attempts, setAttempts] = useState(0); // Used to force re-mount on 'Try Again'
     const { updateMasteryScore, incrementStreak, resetStreak } = useGameState();
 
-    // Initialize questions on module selection
-    React.useEffect(() => {
-        if (selectedModule === GrammarModule.CLAUSES) {
-            setQuestions(shuffleArray(MASTERY_QUESTIONS));
-            setCurrentIndex(0);
-        } else if (selectedModule === GrammarModule.TENSES) {
-            setQuestions(shuffleArray(TENSES_MASTERY_QUESTIONS));
-            setCurrentIndex(0);
-        } else if (selectedModule === GrammarModule.VOICE) {
-            setQuestions(shuffleArray(VOICE_MASTERY_QUESTIONS));
-            setCurrentIndex(0);
-        } else if (selectedModule === GrammarModule.WORD_CLASSES) {
-            setQuestions(shuffleArray(WORD_CLASSES_MASTERY_QUESTIONS));
-            setCurrentIndex(0);
-        } else if (selectedModule === GrammarModule.SENTENCE_FUNCTIONS) {
-            setQuestions(shuffleArray(SENTENCE_FUNCTIONS_MASTERY_QUESTIONS));
-            setCurrentIndex(0);
-        } else if (selectedModule === GrammarModule.COORDINATING_CONJUNCTIONS) {
-            setQuestions(shuffleArray(COORDINATING_CONJUNCTIONS_MASTERY_QUESTIONS));
-            setCurrentIndex(0);
-        } else if (selectedModule === GrammarModule.NOUN_PHRASES) {
-            setQuestions(shuffleArray(NOUN_PHRASES_MASTERY_QUESTIONS));
-            setCurrentIndex(0);
-        } else if (selectedModule === GrammarModule.PUNCTUATION && selectedPunctuation) {
-            const topic = PUNCTUATION_TOPICS.find(({ type }) => type === selectedPunctuation);
-            setQuestions(shuffleArray(topic?.questions ?? []));
-            setCurrentIndex(0);
-        }
-    }, [selectedModule, selectedPunctuation]);
+    const selectModule = (module: GrammarModule) => {
+        setSelectedModule(module);
+        setQuestions(shuffle(MASTERY_BANKS[module] ?? []));
+        setCurrentIndex(0);
+    };
+
+    const selectPunctuation = (topic: ClauseType) => {
+        setSelectedPunctuation(topic);
+        setQuestions(shuffle(MASTERY_BANKS[topic] ?? []));
+        setCurrentIndex(0);
+    };
 
     if (!selectedModule) {
         return (
             <div className="mastery-container">
-                <ModuleSelector onSelect={setSelectedModule} />
+                <ModuleSelector onSelect={selectModule} />
             </div>
         );
     }
 
     if (selectedModule === GrammarModule.PHRASES_CLAUSES_AND_CONJUNCTIONS) {
-        return <PhraseClauseMenu onSelect={setSelectedModule} onBack={() => setSelectedModule(null)} />;
+        return <PhraseClauseMenu onSelect={selectModule} onBack={() => setSelectedModule(null)} />;
     }
 
     if (selectedModule === GrammarModule.STANDARD_ENGLISH_AND_FORMALITY) {
-        return <FormalityMenu onSelect={strand => {
-            setSelectedModule(strand);
-            setQuestions(shuffleArray(FORMALITY_MASTERY_QUESTIONS[strand]));
-        }} onBack={() => setSelectedModule(null)} />;
+        return <FormalityMenu onSelect={selectModule} onBack={() => setSelectedModule(null)} />;
     }
 
     if (selectedModule === GrammarModule.VOCABULARY_AND_LANGUAGE_STRATEGIES) {
-        return <VocabularyMenu onSelect={strand => {
-            setSelectedModule(strand);
-            setQuestions(shuffleArray(VOCABULARY_MASTERY_QUESTIONS[strand]));
-        }} onBack={() => setSelectedModule(null)} />;
+        return <VocabularyMenu onSelect={selectModule} onBack={() => setSelectedModule(null)} />;
     }
 
     if (selectedModule === GrammarModule.PUNCTUATION && !selectedPunctuation) {
@@ -158,7 +99,7 @@ export const MasteryContainer: React.FC = () => {
                         <button
                             key={type}
                             className="cat-btn"
-                            onClick={() => setSelectedPunctuation(type)}
+                            onClick={() => selectPunctuation(type)}
                             style={{
                                 padding: '1rem',
                                 minHeight: '120px',
@@ -268,104 +209,13 @@ export const MasteryContainer: React.FC = () => {
                 <span className="question-counter">Challenge {currentIndex + 1} / {questions.length}</span>
             </div>
 
-            <div className="instruction-card">
-                <div className="mascot-badge">🏆</div>
-                <h2>{currentQuestion.instructions}</h2>
-                {currentQuestion.question && (
-                    <div className="question-prompt" style={{
-                        marginTop: '1.5rem',
-                        padding: '1.5rem',
-                        background: 'white',
-                        borderRadius: 'var(--radius-lg)',
-                        boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
-                        fontSize: '1.25rem',
-                        fontWeight: '500',
-                        color: 'var(--color-primary)',
-                        border: '1px solid #e5e7eb',
-                        maxWidth: '600px',
-                        marginInline: 'auto'
-                    }}>
-                        <MarkdownText text={currentQuestion.question} />
-                    </div>
-                )}
-            </div>
-
-            <div className="game-area" key={`${currentQuestion.id}-${attempts}`}>
-                {currentQuestion.type === MasteryQuestionType.SELECT && (
-                    <SentenceHighlighter
-                        chunks={currentQuestion.chunks}
-                        selectedChunkId={null}
-                        isAnswered={!!feedback}
-                        onSelect={(chunk) => handleQuestionComplete(chunk.isCorrect)}
-                    />
-                )}
-
-                {currentQuestion.type === MasteryQuestionType.MULTI_SELECT && (
-                    <MultiSelectSentence
-                        chunks={currentQuestion.chunks}
-                        onComplete={handleQuestionComplete}
-                        isAnswered={!!feedback}
-                    />
-                )}
-
-                {currentQuestion.type === MasteryQuestionType.DRAG_DROP && (
-                    <DragDropZone
-                        question={currentQuestion}
-                        onComplete={handleQuestionComplete}
-                    />
-                )}
-
-                {currentQuestion.type === MasteryQuestionType.COMPLETE && (
-                    <SentenceCompleter
-                        question={currentQuestion}
-                        onComplete={handleQuestionComplete}
-                    />
-                )}
-
-                {currentQuestion.type === MasteryQuestionType.WORD_BANK && (
-                    <WordBankCompleter
-                        question={currentQuestion}
-                        onComplete={handleQuestionComplete}
-                        isAnswered={!!feedback}
-                    />
-                )}
-
-                {currentQuestion.type === MasteryQuestionType.TABLE && (
-                    <TableClassifier
-                        question={currentQuestion}
-                        onComplete={handleQuestionComplete}
-                    />
-                )}
-
-                {currentQuestion.type === MasteryQuestionType.TEXT_INPUT && (
-                    <WordInputQuestion
-                        question={currentQuestion}
-                        onComplete={handleQuestionComplete}
-                    />
-                )}
-
-                {currentQuestion.type === MasteryQuestionType.WRITTEN_RESPONSE && (
-                    <WrittenResponse question={currentQuestion} onNext={handleNext} />
-                )}
-
-                {currentQuestion.type === MasteryQuestionType.PUNCTUATION_EDIT && (
-                    <PunctuationEditor
-                        key={currentQuestion.id}
-                        originalText={currentQuestion.originalText}
-                        correctSentence={currentQuestion.correctSentence}
-                        onComplete={handleQuestionComplete}
-                    />
-                )}
-
-                {currentQuestion.type === MasteryQuestionType.CONTRACTION_EDIT && (
-                    <ContractionEditor
-                        key={currentQuestion.id}
-                        sentence={currentQuestion.sentence}
-                        correctAnswer={currentQuestion.correctAnswer}
-                        onComplete={handleQuestionComplete}
-                    />
-                )}
-            </div>
+            <MasteryQuestionView
+                key={`${currentQuestion.id}-${attempts}`}
+                question={currentQuestion}
+                isAnswered={!!feedback}
+                onComplete={handleQuestionComplete}
+                onWrittenResponseNext={handleNext}
+            />
 
             {feedback && (
                 <FeedbackOverlay

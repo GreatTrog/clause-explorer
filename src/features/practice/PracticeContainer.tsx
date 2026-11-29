@@ -1,51 +1,12 @@
 import React, { useState } from 'react';
-import { PRACTICE_QUESTIONS } from '../../data/practiceQuestions';
-import { TENSES_PRACTICE_QUESTIONS } from '../../data/tensesPractice';
-import { VOICE_PRACTICE_QUESTIONS } from '../../data/voicePractice';
-import { WORD_CLASSES_PRACTICE_QUESTIONS } from '../../data/wordClassesPractice';
-import { PUNCTUATION_PRACTICE_QUESTIONS } from '../../data/punctuationPractice';
-import { APOSTROPHE_PRACTICE_QUESTIONS } from '../../data/apostrophePractice';
-import { CLAUSE_BOUNDARY_PRACTICE_QUESTIONS } from '../../data/clauseBoundaryPractice';
-import { COMMA_PRACTICE_QUESTIONS } from '../../data/commaPractice';
-import { SENTENCE_FUNCTIONS_PRACTICE_QUESTIONS } from '../../data/sentenceFunctionsPractice';
-import { COORDINATING_CONJUNCTIONS_PRACTICE_QUESTIONS } from '../../data/coordinatingConjunctionsPractice';
-import { NOUN_PHRASES_PRACTICE_QUESTIONS } from '../../data/nounPhrasesPractice';
-import { FORMALITY_PRACTICE_QUESTIONS } from '../../data/formalityPractice';
-import { VOCABULARY_PRACTICE_QUESTIONS } from '../../data/vocabularyPractice';
-import type { Chunk, PracticeQuestionContent } from '../../data/practiceQuestions';
-import { SentenceHighlighter } from './SentenceHighlighter';
+import type { PracticeQuestionContent } from '../../data/practiceQuestions';
+import { getDirectPracticeBank, getPracticeBank, PRACTICE_BANKS } from '../../data/questionBanks';
+import { shuffle } from '../../data/shuffle';
+import { PracticeQuestionView } from './PracticeQuestionView';
 import { FeedbackOverlay } from './FeedbackOverlay';
 import { useGameState } from '../../context/useGameState';
 import { ClauseType, GrammarModule, TenseType, VoiceType, WordClassType, isFormalityStrand, isVocabularyStrand } from '../../types';
 import { FormalityMenu, ModuleSelector, PhraseClauseMenu, VocabularyMenu } from '../../components/ModuleSelector';
-import { MultipleChoiceQuestion } from '../../components/MultipleChoiceQuestion';
-import { PunctuationEditor } from './PunctuationEditor';
-import { ContractionEditor } from './ContractionEditor';
-
-const DIRECT_PRACTICE_QUESTIONS: Partial<Record<GrammarModule, PracticeQuestionContent[]>> = {
-    [GrammarModule.SENTENCE_FUNCTIONS]: SENTENCE_FUNCTIONS_PRACTICE_QUESTIONS,
-    [GrammarModule.COORDINATING_CONJUNCTIONS]: COORDINATING_CONJUNCTIONS_PRACTICE_QUESTIONS,
-    [GrammarModule.NOUN_PHRASES]: NOUN_PHRASES_PRACTICE_QUESTIONS,
-    ...FORMALITY_PRACTICE_QUESTIONS,
-    ...VOCABULARY_PRACTICE_QUESTIONS,
-};
-
-const PUNCTUATION_QUESTIONS = [
-    ...PUNCTUATION_PRACTICE_QUESTIONS,
-    ...APOSTROPHE_PRACTICE_QUESTIONS,
-    ...CLAUSE_BOUNDARY_PRACTICE_QUESTIONS,
-    ...COMMA_PRACTICE_QUESTIONS,
-];
-
-// Simple Fisher-Yates shuffle
-function shuffleArray<T>(array: T[]): T[] {
-    const newArray = [...array];
-    for (let i = newArray.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
-    }
-    return newArray;
-}
 
 export const PracticeContainer: React.FC = () => {
     const [selectedModule, setSelectedModule] = useState<GrammarModule | null>(null);
@@ -56,9 +17,6 @@ export const PracticeContainer: React.FC = () => {
     const [selectedPunctuation, setSelectedPunctuation] = useState<ClauseType | null>(null);
 
     const [currentIndex, setCurrentIndex] = useState(0);
-    const [selectedChunk, setSelectedChunk] = useState<Chunk | null>(null);
-    const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
-    const [isAnswered, setIsAnswered] = useState(false);
     const [feedback, setFeedback] = useState<{ isCorrect: boolean; message: string } | null>(null);
     const [shuffledQuestions, setShuffledQuestions] = useState<PracticeQuestionContent[]>([]);
     const [attempt, setAttempt] = useState(0);
@@ -79,7 +37,7 @@ export const PracticeContainer: React.FC = () => {
     const isFormalityPractice = selectedModule !== null && isFormalityStrand(selectedModule);
     const isVocabularyPractice = selectedModule !== null && isVocabularyStrand(selectedModule);
     const isPhraseClausePracticeTopic = selectedModule === GrammarModule.COORDINATING_CONJUNCTIONS || selectedModule === GrammarModule.NOUN_PHRASES;
-    const directPracticeTopic = !isSentenceFunctions && selectedModule && DIRECT_PRACTICE_QUESTIONS[selectedModule]
+    const directPracticeTopic = !isSentenceFunctions && selectedModule && getDirectPracticeBank(selectedModule)
         ? selectedModule : null;
     const hasDirectPractice = isSentenceFunctions || directPracticeTopic !== null;
     const isPhraseClausePractice = isPhraseClausePracticeTopic || selectedModule === GrammarModule.PHRASES_CLAUSES_AND_CONJUNCTIONS;
@@ -88,40 +46,40 @@ export const PracticeContainer: React.FC = () => {
     const isFinished = currentIndex >= shuffledQuestions.length && shuffledQuestions.length > 0;
 
     const startPractice = (questions: PracticeQuestionContent[]) => {
-        setShuffledQuestions(shuffleArray(questions).map(question => question.options
-            ? { ...question, options: shuffleArray(question.options) }
+        setShuffledQuestions(shuffle(questions).map(question => question.options
+            ? { ...question, options: shuffle(question.options) }
             : question));
     };
 
     const selectModule = (module: GrammarModule) => {
         setSelectedModule(module);
-        const questions = DIRECT_PRACTICE_QUESTIONS[module];
+        const questions = getDirectPracticeBank(module);
         if (questions) startPractice(questions);
     };
 
     const selectCategory = (type: ClauseType) => {
         setSelectedCategory(type);
-        startPractice(PRACTICE_QUESTIONS.filter(question => question.type === type));
+        startPractice(PRACTICE_BANKS[GrammarModule.CLAUSES].filter(question => question.type === type));
     };
 
     const selectTense = (type: TenseType) => {
         setSelectedTense(type);
-        startPractice(TENSES_PRACTICE_QUESTIONS.filter(question => question.type === type));
+        startPractice(PRACTICE_BANKS[GrammarModule.TENSES].filter(question => question.type === type));
     };
 
     const selectVoice = (type: VoiceType) => {
         setSelectedVoice(type);
-        startPractice(VOICE_PRACTICE_QUESTIONS.filter(question => question.type === type));
+        startPractice(PRACTICE_BANKS[GrammarModule.VOICE].filter(question => question.type === type));
     };
 
     const selectWordClass = (type: WordClassType) => {
         setSelectedWordClass(type);
-        startPractice(WORD_CLASSES_PRACTICE_QUESTIONS.filter(question => question.type === type));
+        startPractice(PRACTICE_BANKS[GrammarModule.WORD_CLASSES].filter(question => question.type === type));
     };
 
     const selectPunctuation = (type: ClauseType) => {
         setSelectedPunctuation(type);
-        startPractice(PUNCTUATION_QUESTIONS.filter(question => question.type === type));
+        startPractice(getPracticeBank(type) ?? []);
     };
 
     const resetSelection = () => {
@@ -132,9 +90,6 @@ export const PracticeContainer: React.FC = () => {
         setSelectedPunctuation(null);
         setCurrentIndex(0);
         setFeedback(null);
-        setSelectedChunk(null);
-        setSelectedOptionId(null);
-        setIsAnswered(false);
         setShuffledQuestions([]);
         setAttempt(0);
     };
@@ -160,10 +115,8 @@ export const PracticeContainer: React.FC = () => {
         }
     };
 
-    const handleSelectChunk = (chunk: Chunk) => {
-        setSelectedChunk(chunk);
-        setIsAnswered(true);
-        if (chunk.isCorrect) {
+    const handleSelectChunk = (isCorrect: boolean) => {
+        if (isCorrect) {
             incrementStreak();
             if (selectedCategory) updatePracticeScore(selectedCategory, 10);
             if (selectedTense) updateTenseScore(selectedTense, 10);
@@ -179,12 +132,8 @@ export const PracticeContainer: React.FC = () => {
         }
     };
 
-    const handleSelectOption = (optionId: string) => {
-        const option = currentQuestion.options?.find(option => option.id === optionId);
-        if (!option) return;
-        setSelectedOptionId(optionId);
-        setIsAnswered(true);
-        if (option.isCorrect) {
+    const handleSelectOption = (isCorrect: boolean) => {
+        if (isCorrect) {
             incrementStreak();
             if (selectedTense) updateTenseScore(selectedTense, 10);
             if (selectedVoice) updateVoiceScore(selectedVoice, 10);
@@ -201,7 +150,6 @@ export const PracticeContainer: React.FC = () => {
     };
 
     const handleEditComplete = (isCorrect: boolean) => {
-        setIsAnswered(true);
         if (isCorrect) {
             incrementStreak();
             if (selectedPunctuation) updatePunctuationScore(selectedPunctuation, 10);
@@ -219,7 +167,6 @@ export const PracticeContainer: React.FC = () => {
     };
 
     const handleContractionComplete = (isCorrect: boolean) => {
-        setIsAnswered(true);
         if (isCorrect) {
             incrementStreak();
             if (selectedPunctuation) updatePunctuationScore(selectedPunctuation, 10);
@@ -239,17 +186,11 @@ export const PracticeContainer: React.FC = () => {
 
     const handleNext = () => {
         setFeedback(null);
-        setSelectedChunk(null);
-        setSelectedOptionId(null);
-        setIsAnswered(false);
         setCurrentIndex(prev => prev + 1);
     };
 
     const handleTryAgain = () => {
         setFeedback(null);
-        setSelectedChunk(null);
-        setSelectedOptionId(null);
-        setIsAnswered(false);
         setAttempt(previous => previous + 1);
     };
 
@@ -539,9 +480,6 @@ export const PracticeContainer: React.FC = () => {
 
     if (!currentQuestion) return null;
 
-    const { chunks, options, correctSentence, sentence, correctAnswer, text } = currentQuestion;
-    const showTaskAboveChoices = hasDirectPractice && options !== undefined;
-
     return (
         <div className="practice-container">
             <div className="header-info">
@@ -550,52 +488,20 @@ export const PracticeContainer: React.FC = () => {
                 <span className="streak-badge">🔥 Streak</span>
             </div>
 
-            {!showTaskAboveChoices && (
-                <div className="instruction-card">
-                    <h2>{currentQuestion.instructions || (options ? "Choose the correct option" : (text || currentQuestion.question || "Find the answer"))}</h2>
-                    <div className="mascot-helper">🦉</div>
-                </div>
-            )}
-
-            {chunks && (
-                <SentenceHighlighter
-                    key={currentIndex}
-                    chunks={chunks}
-                    onSelect={handleSelectChunk}
-                    selectedChunkId={selectedChunk?.id || null}
-                    isAnswered={isAnswered}
-                />
-            )}
-
-            {options && (
-                <MultipleChoiceQuestion
-                    key={currentIndex}
-                    question={showTaskAboveChoices ? (currentQuestion.instructions ?? 'Choose the correct option') : (currentQuestion.question || text || "")}
-                    supportingText={showTaskAboveChoices ? currentQuestion.question : undefined}
-                    options={options}
-                    selectedOptionId={selectedOptionId}
-                    isAnswered={isAnswered}
-                    onSelect={handleSelectOption}
-                />
-            )}
-
-            {text !== undefined && correctSentence !== undefined && (
-                <PunctuationEditor
-                    key={`${currentIndex}-${attempt}`}
-                    originalText={text}
-                    correctSentence={correctSentence}
-                    onComplete={handleEditComplete}
-                />
-            )}
-
-            {sentence !== undefined && correctAnswer !== undefined && (
-                <ContractionEditor
-                    key={`${currentIndex}-${attempt}`}
-                    sentence={sentence}
-                    correctAnswer={correctAnswer}
-                    onComplete={handleContractionComplete}
-                />
-            )}
+            <PracticeQuestionView
+                key={`${currentIndex}-${attempt}`}
+                question={currentQuestion}
+                isAnswered={!!feedback}
+                showTaskAboveChoices={hasDirectPractice}
+                onComplete={(correct, kind) => {
+                    switch (kind) {
+                        case 'chunk': return handleSelectChunk(correct);
+                        case 'option': return handleSelectOption(correct);
+                        case 'punctuation': return handleEditComplete(correct);
+                        case 'contraction': return handleContractionComplete(correct);
+                    }
+                }}
+            />
 
             {feedback && (
                 <FeedbackOverlay

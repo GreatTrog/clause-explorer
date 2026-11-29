@@ -21,7 +21,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, currentMode, onNavigat
 
         {currentMode !== AppMode.HOME && (
           <div className="mode-indicator">
-            Current Mode: <strong>{currentMode}</strong>
+            Current Mode: <strong>{currentMode === AppMode.TEST_ME ? 'Test Me' : currentMode}</strong>
           </div>
         )}
       </header>

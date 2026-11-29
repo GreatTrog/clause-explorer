@@ -5,13 +5,15 @@ interface FeedbackOverlayProps {
   message: string;
   onNext: () => void;
   onTryAgain?: () => void;
+  nextLabel?: string;
 }
 
 export const FeedbackOverlay: React.FC<FeedbackOverlayProps> = ({
   isCorrect,
   message,
   onNext,
-  onTryAgain
+  onTryAgain,
+  nextLabel
 }) => {
   useEffect(() => {
     // Optional: Auto-focus or sound effect here
@@ -24,7 +26,7 @@ export const FeedbackOverlay: React.FC<FeedbackOverlayProps> = ({
           {isCorrect ? '🎉' : '🤔'}
         </div>
         <h2>{isCorrect ? 'Correct!' : 'Not Quite...'}</h2>
-        <p>{message}</p>
+        {message && <p>{message}</p>}
 
         <div className="actions">
           {!isCorrect && onTryAgain && (
@@ -32,8 +34,8 @@ export const FeedbackOverlay: React.FC<FeedbackOverlayProps> = ({
               Try Again
             </button>
           )}
-          <button className={isCorrect ? "btn-primary" : "btn-secondary"} onClick={onNext}>
-            {isCorrect ? 'Next Question' : 'Skip'}
+          <button className={isCorrect ? "btn-primary" : "btn-secondary"} onClick={onNext} autoFocus={nextLabel !== undefined}>
+            {nextLabel ?? (isCorrect ? 'Next Question' : 'Skip')}
           </button>
         </div>
       </div>

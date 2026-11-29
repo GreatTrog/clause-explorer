@@ -39,6 +39,11 @@ export const ModeSelection: React.FC<ModeSelectionProps> = ({ onSelectMode }) =>
           <h2>🏆 Mastery</h2>
           <p>Prove you're a grammar wizard!</p>
         </button>
+
+        <button className="mode-card test-me" onClick={() => onSelectMode(AppMode.TEST_ME)}>
+          <h2>📋 Test Me</h2>
+          <p>Take a mixed-topic test with 10 to 50 questions.</p>
+        </button>
       </div>
 
       <div className="badge-container">
@@ -86,7 +91,7 @@ export const ModeSelection: React.FC<ModeSelectionProps> = ({ onSelectMode }) =>
 
         .mode-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+          grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
           gap: 2rem;
           padding: 0 1rem;
         }
@@ -122,6 +127,7 @@ export const ModeSelection: React.FC<ModeSelectionProps> = ({ onSelectMode }) =>
         .learn { background-color: var(--color-primary); }
         .practice { background-color: var(--color-secondary); }
         .mastery { background-color: var(--color-accent); }
+        .test-me { background-color: #0F766E; }
 
         .badge-container {
           margin-top: 3.5rem;
