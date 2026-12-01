@@ -57,7 +57,10 @@ export const PUNCTUATION_MASTERY_QUESTIONS: MasteryQuestion[] = [
         id: 'p-m-ed-5',
         instructions: 'Punctuate this long sentence correctly.',
         originalText: 'The captain shouted all hands on deck immediately as the storm approached',
-        correctSentence: 'The captain shouted, "All hands on deck immediately!" as the storm approached.',
+        correctSentence: [
+            'The captain shouted, "All hands on deck immediately!" as the storm approached.',
+            'The captain shouted, "All hands on deck immediately," as the storm approached.',
+        ],
     },
     {
         type: MasteryQuestionType.PUNCTUATION_EDIT,
