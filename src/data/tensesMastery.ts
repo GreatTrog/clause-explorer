@@ -38,9 +38,9 @@ export const TENSES_MASTERY_QUESTIONS: MasteryQuestion[] = [
         type: MasteryQuestionType.COMPLETE,
         id: 'tm-comp-1',
         skills: [TenseType.PRESENT_PERFECT],
-        instructions: 'Complete with the correct helper verb.',
+        instructions: 'Choose the helper verb that makes the present perfect.',
         sentenceBefore: 'I ',
-        sentenceAfter: ' never seen such a thing before today.',
+        sentenceAfter: ' never seen such a thing before now.',
         options: [
             { id: 'o1', text: 'have', isCorrect: true },
             { id: 'o2', text: 'had', isCorrect: false },
